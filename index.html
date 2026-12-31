@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="theme-color" content="#F4F5F7">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<title>Finanzas Familia</title>
+<style>
+  :root {
+    --bg: #F4F5F7;
+    --card: #FFFFFF;
+    --border: #E5E7EB;
+    --active: #3B82F6;
+    --active-bg: #EFF6FF;
+    --active-border: #BFDBFE;
+    --green-bg: #ECFDF5;
+    --green-border: #A7F3D0;
+    --green-text: #059669;
+    --red-text: #DC2626;
+    --text: #111827;
+    --muted: #6B7280;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px calc(92px + env(safe-area-inset-bottom)) 14px; font-size: 14px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 6px; font-size: 12px; color: var(--muted); }
+  .icloud-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+  .role-pill { display: inline-flex; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+  .role-btn { border: none; background: transparent; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .role-btn.active { background: var(--active); color: #fff; }
+  h1 { font-size: 24px; font-weight: 700; margin: 4px 2px 12px; letter-spacing: -0.3px; }
+  h2 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin: 14px 2px 8px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .card.blue { background: var(--active-bg); border-color: var(--active-border); }
+  .card.green { background: var(--green-bg); border-color: var(--green-border); }
+  .subbox { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .subbox.active-box { border-color: var(--active); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .label { font-size: 12px; color: var(--muted); }
+  .val { font-size: 16px; font-weight: 700; }
+  .val-lg { font-size: 22px; font-weight: 700; }
+  .pos { color: var(--green-text); }
+  .neg { color: var(--red-text); }
+  .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .pill { background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--text); }
+  .pill.active { border-color: var(--active); background: var(--active-bg); color: var(--active); }
+  .btn { width: 100%; background: var(--card); border: 1px solid var(--active); color: var(--active); border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--active); color: #fff; }
+  .btn.danger { border-color: #FCA5A5; color: var(--red-text); }
+  .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+  input, select { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 14px; color: var(--text); margin-top: 4px; }
+  input:focus, select:focus { outline: none; border-color: var(--active); }
+  .field { margin-bottom: 10px; }
+  .icon-box { width: 34px; height: 34px; border-radius: 10px; background: var(--bg); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon-box svg { width: 18px; height: 18px; stroke: var(--text); stroke-width: 1.75; fill: none; }
+  .nav-bar { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 14px; right: 14px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 999px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); z-index: 50; }
+  .nav-item { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; color: var(--muted); padding: 4px 0; cursor: pointer; border-radius: 999px; }
+  .nav-item.active { color: var(--active); background: var(--active-bg); }
+  .nav-item svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.75; fill: none; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.45); display: none; align-items: flex-end; z-index: 100; }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--bg); width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); }
+  .chart { display: grid; grid-template-columns: repeat(13, 1fr); gap: 4px; align-items: end; height: 150px; padding-top: 18px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; cursor: pointer; }
+  .bar { width: 100%; background: var(--active); border-radius: 6px 6px 2px 2px; min-height: 4px; position: relative; transition: 0.2s; }
+  .bar.forecast { background: var(--active-bg); border: 1.5px dashed var(--active); }
+  .bar-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .bar-top { font-size: 9px; font-weight: 700; color: var(--text); margin-bottom: 2px; text-align: center; line-height: 1.05; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="icloud-pill" onclick="openICloudModal()">
+    <span class="dot"></span>
+    <span id="icloudStatus">iCloud · 31DIC26</span>
+  </button>
+  <div class="role-pill">
+    <button class="role-btn" id="btnRoleAdmin" onclick="setRole('admin')">Admin</button>
+    <button class="role-btn active" id="btnRoleUser" onclick="setRole('user')">Usuario</button>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<nav class="nav-bar">
+  <button class="nav-item active" data-tab="resumen" onclick="goTab('resumen')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Resumen</span>
+  </button>
+  <button class="nav-item" data-tab="fijos" onclick="goTab('fijos')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Fijos</span>
+  </button>
+  <button class="nav-item" data-tab="nuevo" onclick="goTab('nuevo')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Nuevo</span>
+  </button>
+  <button class="nav-item" data-tab="movimientos" onclick="goTab('movimientos')">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+    <span>Movimientos</span>
+  </button>
+  <button class="nav-item" data-tab="herramientas" onclick="goTab('herramientas')">
+    <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span>Herramientas</span>
+  </button>
+</nav>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const DEFAULT_DATA = {
+  pin: '1234',
+  users: ['Tú', 'Mujer', 'Cuenta Común'],
+  beneficiaries: ['Familia', 'Valeria', 'Fran', 'Adulto'],
+  accounts: [
+    { id: 'c1', name: 'Cuenta Común', owner: 'Cuenta Común', balance: 4250.00 },
+    { id: 'c2', name: 'N26 Personal', owner: 'Tú', balance: 1485.50 },
+    { id: 'c3', name: 'ING Personal', owner: 'Mujer', balance: 920.00 }
+  ],
+  categories: {
+    'HOGAR': ['Seguro hogar','Electricidad','Gas','Telefonía e Internet','Agua','Basuras','Mantenimiento','Comunidad','IBI','Suscripciones'],
+    'COLEGIO': ['Cuota escolar','Comedor','Licencias','Seguro escolar','Agenda','Material','Libros','Uniformes','Excursiones y otros','Robótica','APA'],
+    'EXTRAESCOLARES': ['Inglés (V)','Fitkid - Cuota actividad','Fitkid - Equipación y material deportivo','Fitkid - Campeonatos','Fitkid - Escuelas y clinics','Inglés (F)','Fútbol - Cuota actividad','Fútbol - Equipación y material deportivo','Fútbol - Campeonatos','Fútbol - Escuelas y clinics'],
+    'REGALOS Y CELEBRACIONES': ['Celebraciones','Regalos'],
+    'ROPA Y CALZADO': ['Ropa','Calzado'],
+    'FRAN JR': ['Celebraciones','Regalos','Ropa','Calzado'],
+    'SALUD': ['Dentista','Médicos','Farmacia','Óptica','Tratamientos'],
+    'ALIMENTACIÓN': ['Carnicería','Pescadería','Panadería','Supermercado'],
+    'TRANSPORTE': ['Seguro vehículo','Mantenimiento vehículo','ITV','Impuesto de circulación','Combustible'],
+    'VACACIONES': ['Alojamiento','Vuelos','Transporte vacaciones','Excursiones','Manutención'],
+    'OCIO': ['Restaurantes','Cine','Espectáculos','Abono'],
+    'FAMILIA': ['Gastos familiares','Seguro vida','Otros gastos'],
+    'IMPREVISTOS': ['Averías','Reparaciones urgentes','Gastos extraordinarios'],
+    'DEUDAS': ['Deuda'],
+    'INVERSIONES': ['Inversión']
+  },
+  fixedMaster: [
+    { id:'f1', cat:'HOGAR', con:'Seguro hogar', det:'PLAN UNI SEGURO', imp:118, ben:'Familia', fac:true, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f2', cat:'HOGAR', con:'Electricidad', det:'IBERDROLA (LUZ)', imp:60, ben:'Familia', fac:true, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f3', cat:'HOGAR', con:'Gas', det:'IBERDROLA (GAS)', imp:60, ben:'Familia', fac:true, m:[1,0,1,0,1,0,1,0,1,0,1,0] },
+    { id:'f4', cat:'HOGAR', con:'Telefonía e Internet', det:'VODAFONE', imp:65, ben:'Familia', fac:true, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f5', cat:'HOGAR', con:'Agua', det:"AIGÜES D'ELX", imp:110, ben:'Familia', fac:true, m:[1,0,0,1,0,0,1,0,0,1,0,0] },
+    { id:'f6', cat:'HOGAR', con:'Basuras', det:'BASURA', imp:50, ben:'Familia', fac:true, m:[0,0,0,0,1,0,0,0,0,1,0,0] },
+    { id:'f7', cat:'HOGAR', con:'Mantenimiento', det:'OSMOSIS MANTENIMIENTO', imp:9, ben:'Familia', fac:true, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f8', cat:'HOGAR', con:'Comunidad', det:'COMUNIDAD CASA', imp:45, ben:'Familia', fac:true, m:[1,0,0,1,0,0,1,0,0,1,0,0] },
+    { id:'f9', cat:'HOGAR', con:'Comunidad', det:'COMUNIDAD GARAJE', imp:22, ben:'Familia', fac:true, m:[1,0,0,1,0,0,1,0,0,1,0,0] },
+    { id:'f10', cat:'HOGAR', con:'Comunidad', det:'COMUNIDAD GENERAL', imp:70, ben:'Familia', fac:true, m:[1,0,0,1,0,0,1,0,0,1,0,0] },
+    { id:'f11', cat:'HOGAR', con:'IBI', det:'IBI CASA', imp:450, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,0,0,1,0,0] },
+    { id:'f12', cat:'HOGAR', con:'IBI', det:'IBI GARAJE', imp:30, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,0,0,1,0,0] },
+    { id:'f13', cat:'HOGAR', con:'Suscripciones', det:'NETFLIX', imp:38, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f14', cat:'HOGAR', con:'Suscripciones', det:'SPOTIFY', imp:35, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f15', cat:'HOGAR', con:'Suscripciones', det:'IPTV', imp:30, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,0,0,0,0,1] },
+    { id:'f16', cat:'COLEGIO', con:'Cuota escolar', det:'CARMELITAS VALERIA', imp:42, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,0,0,1,1,1,1] },
+    { id:'f17', cat:'COLEGIO', con:'Comedor', det:'COMEDOR VALERIA', imp:165, ben:'Valeria', fac:false, m:[1,1,1,1,1,0,0,0,0,1,1,1] },
+    { id:'f18', cat:'COLEGIO', con:'Licencias', det:'PLATAFORMA EDUCAMOS VALERIA', imp:30, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,1,0,0,0] },
+    { id:'f19', cat:'COLEGIO', con:'Seguro escolar', det:'SEGURO ESCOLAR VALERIA', imp:24, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,1,0,0,0] },
+    { id:'f20', cat:'COLEGIO', con:'Material', det:'MATERIAL ESCOLAR VALERIA', imp:80, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,0,0,1,1] },
+    { id:'f21', cat:'COLEGIO', con:'Libros', det:'LIBROS VALERIA', imp:350, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f22', cat:'COLEGIO', con:'Libros', det:'LIBROS VACACIONES VALERIA', imp:30, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,1,0,0,0,0,0] },
+    { id:'f23', cat:'COLEGIO', con:'Licencias', det:'CUOTA DIGITAL E.P VALERIA', imp:20, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,0,0,1,1] },
+    { id:'f24', cat:'COLEGIO', con:'Uniformes', det:'ROPA COLE VALERIA', imp:60, ben:'Valeria', fac:false, m:[1,0,0,0,0,0,0,1,1,0,1,0] },
+    { id:'f25', cat:'COLEGIO', con:'Excursiones y otros', det:'OTROS COLE VALERIA', imp:30, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,0,0,1,1,1,1] },
+    { id:'f26', cat:'COLEGIO', con:'Robótica', det:'ROBÓTICA VALERIA', imp:40, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,0,0,0,1] },
+    { id:'f27', cat:'COLEGIO', con:'APA', det:'APA FAMILIA ORTIZ', imp:40, ben:'Familia', fac:false, m:[0,0,0,1,0,0,0,0,0,0,0,1] },
+    { id:'f28', cat:'EXTRAESCOLARES', con:'Inglés (V)', det:'EXTRAESCOLARES VALERIA', imp:85, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,0,0,1,1,1,1] },
+    { id:'f29', cat:'EXTRAESCOLARES', con:'Fitkid - Cuota actividad', det:'FITKID', imp:90, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,0,0,1,1,1,1] },
+    { id:'f30', cat:'EXTRAESCOLARES', con:'Fitkid - Equipación y material deportivo', det:'EQUIPACIÓN FITKID', imp:150, ben:'Valeria', fac:false, m:[0,0,0,0,0,1,0,0,0,0,0,0] },
+    { id:'f31', cat:'EXTRAESCOLARES', con:'Fitkid - Campeonatos', det:'CAMPEONATOS', imp:40, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f32', cat:'EXTRAESCOLARES', con:'Fitkid - Escuelas y clinics', det:'ESCUELA DE VERANO VALERIA', imp:250, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f33', cat:'EXTRAESCOLARES', con:'Inglés (F)', det:'EXTRAESCOLARES FRAN', imp:85, ben:'Fran', fac:false, m:[1,1,1,1,1,1,1,0,1,1,1,1] },
+    { id:'f34', cat:'EXTRAESCOLARES', con:'Fútbol - Cuota actividad', det:'CUOTA FÚTBOL', imp:270, ben:'Fran', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,1] },
+    { id:'f35', cat:'EXTRAESCOLARES', con:'Fútbol - Equipación y material deportivo', det:'EQUIPACIÓN FÚTBOL', imp:150, ben:'Fran', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f36', cat:'EXTRAESCOLARES', con:'Fútbol - Campeonatos', det:'CAMPEONATOS (F)', imp:40, ben:'Fran', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f37', cat:'EXTRAESCOLARES', con:'Fútbol - Escuelas y clinics', det:'ESCUELA DE VERANO FRAN', imp:350, ben:'Fran', fac:false, m:[0,0,0,0,0,0,1,0,0,0,0,0] },
+    { id:'f38', cat:'REGALOS Y CELEBRACIONES', con:'Celebraciones', det:'CUMPLE VALERIA', imp:175, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,1,1,0,0] },
+    { id:'f39', cat:'ROPA Y CALZADO', con:'Ropa', det:'ROPA VERANO VALERIA', imp:100, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f40', cat:'ROPA Y CALZADO', con:'Ropa', det:'ROPA INVIERNO VALERIA', imp:100, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,0,0,1,0] },
+    { id:'f41', cat:'FRAN JR', con:'Celebraciones', det:'CUMPLE FRAN', imp:175, ben:'Fran', fac:false, m:[0,0,0,0,1,1,0,0,0,0,0,0] },
+    { id:'f42', cat:'FRAN JR', con:'Ropa', det:'ROPA VERANO FRAN', imp:100, ben:'Fran', fac:false, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f43', cat:'FRAN JR', con:'Ropa', det:'ROPA INVIERNO FRAN', imp:100, ben:'Fran', fac:false, m:[0,0,0,0,0,0,0,0,0,0,1,0] },
+    { id:'f44', cat:'SALUD', con:'Dentista', det:'DENTISTA', imp:25, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f45', cat:'SALUD', con:'Dentista', det:'APARATO VALERIA', imp:105, ben:'Valeria', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f46', cat:'SALUD', con:'Farmacia', det:'FARMACIA', imp:25, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f47', cat:'TRANSPORTE', con:'Seguro vehículo', det:'SEGURO KIA', imp:425, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,0,0,0,1,0] },
+    { id:'f48', cat:'TRANSPORTE', con:'Mantenimiento vehículo', det:'REVISIÓN KIA', imp:325, ben:'Familia', fac:true, m:[0,0,0,1,0,0,0,0,0,1,0,0] },
+    { id:'f49', cat:'TRANSPORTE', con:'ITV', det:'ITV KIA', imp:65, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,0,0,0,1,0] },
+    { id:'f50', cat:'TRANSPORTE', con:'Impuesto de circulación', det:'IMPUESTO DE CIRCULACIÓN KIA', imp:135, ben:'Familia', fac:true, m:[0,0,0,0,1,0,0,0,0,0,0,0] },
+    { id:'f51', cat:'TRANSPORTE', con:'Seguro vehículo', det:'SEGURO BMW', imp:275, ben:'Familia', fac:true, m:[0,0,0,0,0,1,0,0,0,0,0,0] },
+    { id:'f52', cat:'TRANSPORTE', con:'Mantenimiento vehículo', det:'REVISIÓN BMW', imp:325, ben:'Familia', fac:true, m:[0,1,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f53', cat:'TRANSPORTE', con:'ITV', det:'ITV BMW', imp:65, ben:'Familia', fac:true, m:[0,0,0,0,0,0,0,1,0,0,0,0] },
+    { id:'f54', cat:'TRANSPORTE', con:'Impuesto de circulación', det:'IMPUESTO DE CIRCULACIÓN BMW', imp:135, ben:'Familia', fac:true, m:[0,0,0,1,0,0,0,0,0,0,0,0] },
+    { id:'f55', cat:'OCIO', con:'Abono', det:'ABONO ELCHE ADULTO', imp:450, ben:'Adulto', fac:false, m:[0,0,0,0,0,0,0,0,1,0,0,0] },
+    { id:'f56', cat:'OCIO', con:'Abono', det:'ABONOS ELCHE VALERIA', imp:150, ben:'Valeria', fac:false, m:[0,0,0,0,0,0,0,0,1,0,0,0] },
+    { id:'f57', cat:'OCIO', con:'Abono', det:'ABONOS ELCHE FRAN', imp:150, ben:'Fran', fac:false, m:[0,0,0,0,0,0,0,0,1,0,0,0] },
+    { id:'f58', cat:'FAMILIA', con:'Gastos familiares', det:'GASTOS FAMILIARES', imp:20, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f59', cat:'FAMILIA', con:'Seguro vida', det:'MURIMAR VIDA', imp:32, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f60', cat:'FAMILIA', con:'Otros gastos', det:'BARBERÍA', imp:25, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] },
+    { id:'f61', cat:'IMPREVISTOS', con:'Gastos extraordinarios', det:'GASTOS EXTRAORDINARIOS', imp:50, ben:'Familia', fac:false, m:[1,1,1,1,1,1,1,1,1,1,1,1] }
+  ],
+  movements: [
+    { id: 'm1', date: '10-12-2026', type: 'gasto', cat: 'HOGAR', con: 'Electricidad', det: 'IBERDROLA (LUZ)', amount: 80.00, user: 'Tú', ben: 'Familia', acc: 'c1', kwh: 360, provider: 'Iberdrola' },
+    { id: 'm2', date: '05-12-2026', type: 'gasto', cat: 'ALIMENTACIÓN', con: 'Supermercado', det: 'Compra semanal', amount: 112.40, user: 'Mujer', ben: 'Familia', acc: 'c1' },
+    { id: 'm3', date: '01-12-2026', type: 'ingreso', cat: 'NÓMINA', con: 'Nómina mensual', det: 'Empresa Principal', amount: 3200.00, user: 'Tú', ben: 'Familia', acc: 'c1' }
+  ],
+  debts: [
+    { id: 'd1', name: 'Préstamo Coche', user: 'Tú', total: 12000, remaining: 7400, quota: 245 }
+  ],
+  events: [
+    { id: 'e1', name: 'Vacaciones Verano 2026', user: 'Cuenta Común', budget: 2500, spent: 680, status: 'active' },
+    { id: 'e2', name: 'Cumpleaños Valeria', user: 'Cuenta Común', budget: null, spent: 340, status: 'closed' }
+  ],
+  investments: [
+    { id: 'i1', name: 'Fondo Indexado MSCI World', entity: 'MyInvestor', user: 'Tú', invested: 3000, current: 3397, status: 'active', date: '10ENE26' }
+  ],
+  payrolls: [
+    { id: 'p1', user: 'Tú', company: 'Empresa Principal', date: '31DIC26', gross: 3970, irpf: 513.14, ss: 256.86, net: 3200 }
+  ],
+  payrollSplit: [
+    { id: 'ps1', bank: 'Cuenta Común', color: 'blue', items: [{ label: 'Gastos Fijos y Hogar', amount: 1550 }, { label: 'Alimentación', amount: 400 }] },
+    { id: 'ps2', bank: 'N26 Personal', color: 'green', items: [{ label: 'Ahorro / Inversión', amount: 450 }] }
+  ],
+  suppliers: {
+    'Luz': { provider: 'Iberdrola', unit: 'kWh' },
+    'Gas': { provider: 'Iberdrola', unit: 'kWh' },
+    'Agua': { provider: "Aigües d'Elx", unit: 'm³' },
+    'Telefonía': { provider: 'Vodafone', unit: 'GB' }
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('finanzas_pwa_v1') || 'null') || DEFAULT_DATA;
+let role = 'user';
+let currentTab = 'resumen';
+let selectedMonth = 11; // Dic
+let selectedSupply = 'Luz';
+let selectedSupplyYear = '12 meses';
+
+function saveState() {
+  localStorage.setItem('finanzas_pwa_v1', JSON.stringify(state));
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+function fmtDateShort(ddmmyyyy) {
+  if (!ddmmyyyy || !ddmmyyyy.includes('-')) return ddmmyyyy || '31DIC26';
+  const [d, m, y] = ddmmyyyy.split('-');
+  return `${d}${MESES[parseInt(m,10)-1] || 'DIC'}${y.slice(-2)}`;
+}
+
+function setRole(r) {
+  if (r === 'admin' && role !== 'admin') {
+    const p = prompt('Introduce PIN de Administrador:');
+    if (p !== state.pin) { alert('PIN incorrecto'); return; }
+  }
+  role = r;
+  document.getElementById('btnRoleAdmin').classList.toggle('active', r === 'admin');
+  document.getElementById('btnRoleUser').classList.toggle('active', r === 'user');
+  render();
+}
+
+function goTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  render();
+}
+
+function render() {
+  const el = document.getElementById('app');
+  if (currentTab === 'resumen') renderResumen(el);
+  else if (currentTab === 'fijos') renderFijos(el);
+  else if (currentTab === 'nuevo') renderNuevo(el);
+  else if (currentTab === 'movimientos') renderMovimientos(el);
+  else if (currentTab === 'herramientas') renderHerramientas(el);
+}
+
+function renderResumen(el) {
+  const totalSaldos = state.accounts.reduce((s, a) => s + Number(a.balance), 0);
+  const ing = state.movements.filter(m => m.type === 'ingreso').reduce((s, m) => s + Number(m.amount), 0);
+  const gas = state.movements.filter(m => m.type === 'gasto').reduce((s, m) => s + Number(m.amount), 0);
+  el.innerHTML = `
+    <h1>Resumen</h1>
+    <div class="card">
+      <div class="label">Patrimonio Disponible Total</div>
+      <div class="val-lg" style="margin:4px 0 10px">${fmt(totalSaldos)}</div>
+      <div class="grid-2">
+        <div class="subbox"><div class="label">Ingresos registrados</div><div class="val pos">${fmt(ing)}</div></div>
+        <div class="subbox"><div class="label">Gastos registrados</div><div class="val neg">${fmt(gas)}</div></div>
+      </div>
+    </div>
+    <h2>Cuentas</h2>
+    <div class="card">
+      ${state.accounts.map(a => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${a.name}</div><div class="label">${a.owner}</div></div>
+          <div class="val">${fmt(a.balance)}</div>
+        </div>
+      `).join('')}
+    </div>
+    <h2>Últimos Movimientos</h2>
+    <div class="card">
+      ${state.movements.slice(0,5).map(m => `
+        <div class="subbox row">
+          <div>
+            <div style="font-weight:700">${m.con} · ${m.det || ''}</div>
+            <div class="label">${fmtDateShort(m.date)} · ${m.cat} · ${m.user}</div>
+          </div>
+          <div class="val ${m.type==='ingreso'?'pos':'neg'}">${m.type==='ingreso'?'+':'-'}${fmt(m.amount)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderFijos(el) {
+  const items = state.fixedMaster.filter(f => f.m[selectedMonth] === 1);
+  const totalMes = items.reduce((s, f) => s + Number(f.imp), 0);
+  const totalAnual = state.fixedMaster.reduce((s, f) => s + f.imp * f.m.reduce((a,b)=>a+b,0), 0);
+  el.innerHTML = `
+    <h1>Gastos Fijos</h1>
+    <div class="pills">
+      ${MESES.map((m, idx) => `<button class="pill ${idx===selectedMonth?'active':''}" onclick="selectedMonth=${idx};render()">${m}26</button>`).join('')}
+    </div>
+    <div class="card">
+      <div class="grid-2">
+        <div class="subbox"><div class="label">Previsto ${MESES_LARGO[selectedMonth]}</div><div class="val">${fmt(totalMes)}</div></div>
+        <div class="subbox"><div class="label">Total Anual 2026</div><div class="val">${fmt(totalAnual)}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      ${items.map(f => `
+        <div class="subbox row">
+          <div>
+            <div style="font-weight:700">${f.det || f.con}</div>
+            <div class="label">${f.cat} · ${f.con} · <span class="badge">${f.ben}</span> ${f.fac?'· Factura':''}</div>
+          </div>
+          <div class="val">${fmt(f.imp)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderNuevo(el) {
+  const cats = Object.keys(state.categories);
+  el.innerHTML = `
+    <h1>Nuevo Movimiento</h1>
+    <div class="card">
+      <div class="field">
+        <label class="label">Tipo</label>
+        <select id="nType"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+      </div>
+      <div class="field">
+        <label class="label">Importe (€)</label>
+        <input type="number" step="0.01" id="nAmount" placeholder="0,00">
+      </div>
+      <div class="field">
+        <label class="label">Categoría</label>
+        <select id="nCat" onchange="updateConcepts()">
+          ${cats.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="label">Concepto</label>
+        <select id="nCon"></select>
+      </div>
+      <div class="field">
+        <label class="label">Detalle / Descripción</label>
+        <input type="text" id="nDet" placeholder="Ej. Compra semanal, Iberdrola...">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="label">Pagador</label>
+          <select id="nUser">${state.users.map(u=>`<option>${u}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label class="label">Beneficiario</label>
+          <select id="nBen">${state.beneficiaries.map(b=>`<option>${b}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="label">Cuenta</label>
+          <select id="nAcc">${state.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label class="label">Fecha (DD-MM-AAAA)</label>
+          <input type="text" id="nDate" value="31-12-2026">
+        </div>
+      </div>
+      <button class="btn primary" onclick="saveNewMovement()">Guardar Movimiento</button>
+    </div>
+  `;
+  updateConcepts();
+}
+
+function updateConcepts() {
+  const cat = document.getElementById('nCat').value;
+  const list = state.categories[cat] || ['General'];
+  document.getElementById('nCon').innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function saveNewMovement() {
+  const type = document.getElementById('nType').value;
+  const amount = parseFloat(document.getElementById('nAmount').value);
+  if (!amount || amount <= 0) { alert('Introduce un importe válido'); return; }
+  const cat = document.getElementById('nCat').value;
+  const con = document.getElementById('nCon').value;
+  const det = document.getElementById('nDet').value;
+  const user = document.getElementById('nUser').value;
+  const ben = document.getElementById('nBen').value;
+  const acc = document.getElementById('nAcc').value;
+  const date = document.getElementById('nDate').value || '31-12-2026';
+
+  state.movements.unshift({ id: 'm' + Date.now(), date, type, cat, con, det, amount, user, ben, acc });
+  const account = state.accounts.find(a => a.id === acc);
+  if (account) account.balance += (type === 'ingreso' ? amount : -amount);
+  saveState();
+  alert('Movimiento guardado correctamente');
+  goTab('movimientos');
+}
+
+function renderMovimientos(el) {
+  el.innerHTML = `
+    <h1>Movimientos</h1>
+    <div class="card">
+      ${state.movements.map(m => `
+        <div class="subbox row">
+          <div>
+            <div style="font-weight:700">${m.con} ${m.det ? '· ' + m.det : ''}</div>
+            <div class="label">${fmtDateShort(m.date)} · ${m.cat} · ${m.user} → ${m.ben || 'Familia'}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="val ${m.type==='ingreso'?'pos':'neg'}">${m.type==='ingreso'?'+':'-'}${fmt(m.amount)}</div>
+            ${role==='admin' ? `<button class="btn btn-sm danger" style="margin-top:4px" onclick="deleteMov('${m.id}')">Borrar</button>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function deleteMov(id) {
+  if (role !== 'admin') return;
+  const idx = state.movements.findIndex(m => m.id === id);
+  if (idx > -1) {
+    const m = state.movements[idx];
+    const acc = state.accounts.find(a => a.id === m.acc);
+    if (acc) acc.balance -= (m.type === 'ingreso' ? m.amount : -m.amount);
+    state.movements.splice(idx, 1);
+    saveState();
+    render();
+  }
+}
+
+function renderHerramientas(el) {
+  el.innerHTML = `
+    <h1>Herramientas</h1>
+    <h2>Nómina y Reparto</h2>
+    <div class="card">
+      <div class="subbox row" onclick="openTool('calc_nomina')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg></div>
+        <div><div style="font-weight:700">Calculadora de Nómina</div><div class="label">Reparto automático por bancos</div></div></div>
+        <div class="val">›</div>
+      </div>
+      <div class="subbox row" onclick="openTool('nominas')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div><div style="font-weight:700">Nóminas</div><div class="label">Histórico bruto, IRPF y líquido</div></div></div>
+        <div class="val">›</div>
+      </div>
+    </div>
+
+    <h2>Gestión Financiera</h2>
+    <div class="card">
+      <div class="subbox row" onclick="openTool('suministros')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div><div style="font-weight:700">Suministros</div><div class="label">Luz, Gas, Agua y Telefonía · Facturas exactas</div></div></div>
+        <div class="val">›</div>
+      </div>
+      <div class="subbox row" onclick="openTool('cuentas')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div><div style="font-weight:700">Cuentas</div><div class="label">Saldos y titulares vinculados</div></div></div>
+        <div class="val">›</div>
+      </div>
+      <div class="subbox row" onclick="openTool('deudas')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div><div style="font-weight:700">Deudas</div><div class="label">Préstamos activos y amortización</div></div></div>
+        <div class="val">›</div>
+      </div>
+      <div class="subbox row" onclick="openTool('eventos')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div><div style="font-weight:700">Eventos</div><div class="label">Activos (azul) y Finalizados (verde)</div></div></div>
+        <div class="val">›</div>
+      </div>
+      <div class="subbox row" onclick="openTool('inversiones')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div><div style="font-weight:700">Inversiones</div><div class="label">Cartera activa y cerrada</div></div></div>
+        <div class="val">›</div>
+      </div>
+    </div>
+
+    <h2>Administración y Datos</h2>
+    <div class="card">
+      <div class="subbox row" onclick="openTool('config')" style="cursor:pointer">
+        <div class="row"><div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <div><div style="font-weight:700">Configuración y Copias</div><div class="label">Catálogo, CSV DD-MM-AAAA, iCloud JSON y PIN</div></div></div>
+        <div class="val">›</div>
+      </div>
+    </div>
+  `;
+}
+
+function openTool(tool) {
+  const el = document.getElementById('app');
+  if (tool === 'suministros') return renderSuministros(el);
+  if (tool === 'eventos') return renderEventos(el);
+  if (tool === 'inversiones') return renderInversiones(el);
+  if (tool === 'nominas') return renderNominas(el);
+  if (tool === 'calc_nomina') return renderCalcNomina(el);
+  if (tool === 'config') return renderConfig(el);
+  if (tool === 'cuentas') return renderResumen(el);
+  if (tool === 'deudas') return renderDeudas(el);
+}
+
+function renderSuministros(el) {
+  const conceptMap = { 'Luz': 'Electricidad', 'Gas': 'Gas', 'Agua': 'Agua', 'Telefonía': 'Telefonía e Internet' };
+  const targetCon = conceptMap[selectedSupply];
+  const supInfo = state.suppliers[selectedSupply];
+  const bills = state.movements.filter(m => m.con === targetCon);
+  const monthly = Array(12).fill(null).map((_, idx) => {
+    const found = bills.find(b => parseInt(b.date.split('-')[1], 10) - 1 === idx);
+    return found ? { amount: found.amount, unitVal: found.kwh || found.m3 || 0, mov: found } : { amount: 0, unitVal: 0, mov: null };
+  });
+  const maxVal = Math.max(100, ...monthly.map(x => x.amount));
+  const total12 = monthly.reduce((s, x) => s + x.amount, 0);
+  const countActive = monthly.filter(x => x.amount > 0).length || 1;
+  const avg = total12 / countActive;
+  const forecast = monthly[11].amount || avg;
+
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Facturas · Suministros</h1>
+    <div class="pills">
+      ${['Luz','Gas','Agua','Telefonía'].map(s => `<button class="pill ${s===selectedSupply?'active':''}" onclick="selectedSupply='${s}';renderSuministros(document.getElementById('app'))">${s}</button>`).join('')}
+    </div>
+    <button class="btn primary" style="margin-bottom:12px" onclick="openBillCalculator('${selectedSupply}')">+ Factura de ${selectedSupply.toLowerCase()}</button>
+    <div class="card">
+      <div class="row">
+        <div><div class="label">Proveedor actual</div><div style="font-weight:700">${supInfo.provider}</div></div>
+        <button class="btn btn-sm" onclick="changeProvider('${selectedSupply}')">Cambiar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:2px">Últimos 12 meses y previsión</div>
+      <div class="label">Importe (€) y consumo (${supInfo.unit}) superpuestos · Toca una barra</div>
+      <div class="chart">
+        ${monthly.map((m, i) => `
+          <div class="bar-col" onclick="openSupplyMonth(${i})">
+            <div class="bar-top">${m.amount>0 ? Math.round(m.amount)+'€' : ''}<br>${m.unitVal>0 ? m.unitVal : ''}</div>
+            <div class="bar" style="height:${Math.max(6, (m.amount/maxVal)*95)}px"></div>
+            <div class="bar-lbl">${MESES[i][0]}</div>
+          </div>
+        `).join('')}
+        <div class="bar-col">
+          <div class="bar-top">${Math.round(forecast)}€</div>
+          <div class="bar forecast" style="height:${Math.max(10, (forecast/maxVal)*95)}px"></div>
+          <div class="bar-lbl">E</div>
+        </div>
+      </div>
+      <div class="label" style="margin-top:8px">La barra con borde discontinuo es la previsión.</div>
+    </div>
+    <div class="card">
+      <div class="subbox row"><span class="label">Media por mes</span><span class="val">${fmt(avg)}</span></div>
+      <div class="subbox row"><span class="label">Total 12 meses</span><span class="val">${fmt(total12)}</span></div>
+      <div class="subbox row"><span class="label">Previsto siguiente mes</span><span class="val">${fmt(forecast)}</span></div>
+    </div>
+    <h2>Mes a mes</h2>
+    <div class="card">
+      ${[11,10,9,8,7,6,5,4,3,2,1,0].map(i => `
+        <div class="subbox row" onclick="openSupplyMonth(${i})" style="cursor:pointer">
+          <div>
+            <div style="font-weight:700">${MESES_LARGO[i]} 2026</div>
+            <div class="label">${monthly[i].amount>0 ? (monthly[i].unitVal + ' ' + supInfo.unit) : 'Sin anotar'}</div>
+          </div>
+          <div class="val">${fmt(monthly[i].amount)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function changeProvider(sup) {
+  const p = prompt('Nuevo proveedor para ' + sup + ':', state.suppliers[sup].provider);
+  if (p) { state.suppliers[sup].provider = p; saveState(); renderSuministros(document.getElementById('app')); }
+}
+
+function openSupplyMonth(idx) {
+  const conceptMap = { 'Luz': 'Electricidad', 'Gas': 'Gas', 'Agua': 'Agua', 'Telefonía': 'Telefonía e Internet' };
+  const supInfo = state.suppliers[selectedSupply];
+  const found = state.movements.find(m => m.con === conceptMap[selectedSupply] && parseInt(m.date.split('-')[1],10)-1 === idx);
+  openModal(`
+    <h2 style="margin-top:0">${selectedSupply.toUpperCase()}, ${MESES_LARGO[idx].toUpperCase()} 2026</h2>
+    <div class="card">
+      <div class="subbox row"><span class="label">Te suministraba</span><span style="font-weight:700">${supInfo.provider}</span></div>
+      <div class="subbox row"><span class="label">Consumo</span><span style="font-weight:700">${found ? (found.kwh || found.m3 || 0) : 0} ${supInfo.unit}</span></div>
+      <div class="subbox row"><span class="label">Importe total</span><span class="val">${fmt(found ? found.amount : 0)}</span></div>
+      ${found ? `<div class="subbox row"><span class="label">Cargo del ${fmtDateShort(found.date)}</span><span class="val">${fmt(found.amount)}</span></div>` : ''}
+    </div>
+    <button class="btn primary" style="margin-bottom:8px" onclick="closeModal();openBillCalculator('${selectedSupply}', ${idx})">${found ? 'Completar / Editar desglose' : '+ Cargar factura de ' + selectedSupply.toLowerCase()}</button>
+    <button class="btn" onclick="closeModal()">Volver</button>
+  `);
+}
+
+function openBillCalculator(sup, monthIdx = 11) {
+  const dateDef = `31-${String(monthIdx+1).padStart(2,'0')}-2026`;
+  if (sup === 'Luz') {
+    openModal(`
+      <h2 style="margin-top:0">FACTURA DE LUZ</h2>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label class="label">Fecha de cargo</label><input id="bDate" value="${dateDef}"></div>
+          <div class="field"><label class="label">Días facturados</label><input type="number" id="lDays" value="30" oninput="calcLuz()"></div>
+        </div>
+        <div class="field"><label class="label">Cuenta de origen</label><select id="bAcc">${state.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>
+        <div class="label" style="font-weight:700;margin:8px 0 4px">POTENCIA FACTURADA</div>
+        <div class="grid-3">
+          <div class="field"><label class="label">Potencia kW</label><input type="number" step="0.1" id="lKw" value="4.6" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Punta €/kW·d</label><input type="number" step="0.000001" id="lPunta" value="0.109562" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Valle €/kW·d</label><input type="number" step="0.000001" id="lValle" value="0.060247" oninput="calcLuz()"></div>
+        </div>
+        <div class="label" style="font-weight:700;margin:8px 0 4px">ENERGÍA CONSUMIDA</div>
+        <div class="grid-2">
+          <div class="field"><label class="label">No promo kWh</label><input type="number" id="lKwh1" value="0" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Precio €/kWh</label><input type="number" step="0.0001" id="lP1" value="0.23" oninput="calcLuz()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Promo kWh</label><input type="number" id="lKwh2" value="0" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Precio €/kWh</label><input type="number" step="0.0001" id="lP2" value="0.0857" oninput="calcLuz()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Dto. consumo %</label><input type="number" id="lDto" value="0" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Excedentes (€)</label><input type="number" step="0.01" id="lExc" value="0" oninput="calcLuz()"></div>
+        </div>
+        <div class="label" style="font-weight:700;margin:8px 0 4px">CARGOS NORMATIVOS Y SERVICIOS</div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Bono social €/d</label><input type="number" step="0.000001" id="lBono" value="0.024688" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Imp. Elec. coef</label><input type="number" step="0.0000001" id="lIe" value="0.0511269632" oninput="calcLuz()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Alquiler €/d</label><input type="number" step="0.00001" id="lAlq" value="0.02663" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Prot. Hogar (€)</label><input type="number" step="0.01" id="lProt" value="7.27" oninput="calcLuz()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">IVA %</label><input type="number" id="lIva" value="21" oninput="calcLuz()"></div>
+          <div class="field"><label class="label">Bono Solar (-€)</label><input type="number" step="0.01" id="lSolar" value="0" oninput="calcLuz()"></div>
+        </div>
+        <div class="subbox row"><span style="font-weight:700">TOTAL IMPORTE FACTURA</span><span class="val" id="lTotal">0,00 €</span></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveBill('Luz','Electricidad')">Guardar</button>
+      </div>
+    `);
+    calcLuz();
+  } else if (sup === 'Gas') {
+    openModal(`
+      <h2 style="margin-top:0">FACTURA DE GAS</h2>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label class="label">Fecha de cargo</label><input id="bDate" value="${dateDef}"></div>
+          <div class="field"><label class="label">Meses fijo</label><input type="number" id="gMes" value="2" oninput="calcGas()"></div>
+        </div>
+        <div class="field"><label class="label">Cuenta de origen</label><select id="bAcc">${state.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Término fijo €/m</label><input type="number" step="0.01" id="gFijo" value="3.93" oninput="calcGas()"></div>
+          <div class="field"><label class="label">Alquiler (€)</label><input type="number" step="0.01" id="gAlq" value="1.13" oninput="calcGas()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Tramo 1 kWh</label><input type="number" id="gK1" value="0" oninput="calcGas()"></div>
+          <div class="field"><label class="label">Precio 1 €/kWh</label><input type="number" step="0.0000001" id="gP1" value="0.04329798" oninput="calcGas()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Tramo 2 kWh</label><input type="number" id="gK2" value="0" oninput="calcGas()"></div>
+          <div class="field"><label class="label">Precio 2 €/kWh</label><input type="number" step="0.0000001" id="gP2" value="0.0525259" oninput="calcGas()"></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label class="label">Imp. Gas €/kWh</label><input type="number" step="0.00001" id="gImp" value="0.00234" oninput="calcGas()"></div>
+          <div class="field"><label class="label">Pack Gas €/m</label><input type="number" step="0.01" id="gPack" value="9.74" oninput="calcGas()"></div>
+          <div class="field"><label class="label">IVA %</label><input type="number" id="gIva" value="21" oninput="calcGas()"></div>
+        </div>
+        <div class="subbox row"><span style="font-weight:700">TOTAL IMPORTE FACTURA</span><span class="val" id="gTotal">0,00 €</span></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveBill('Gas','Gas')">Guardar</button>
+      </div>
+    `);
+    calcGas();
+  } else if (sup === 'Agua') {
+    openModal(`
+      <h2 style="margin-top:0">FACTURA DE AGUA</h2>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label class="label">Fecha de cargo</label><input id="bDate" value="${dateDef}"></div>
+          <div class="field"><label class="label">Cuota agua (€)</label><input type="number" step="0.01" id="wCuota" value="14.32" oninput="calcAgua()"></div>
+        </div>
+        <div class="field"><label class="label">Cuenta de origen</label><select id="bAcc">${state.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>
+        <div class="grid-3">
+          <div class="field"><label class="label">Hasta 9 m³</label><input type="number" id="wM1" value="0" oninput="calcAgua()"></div>
+          <div class="field"><label class="label">10 a 23 m³</label><input type="number" id="wM2" value="0" oninput="calcAgua()"></div>
+          <div class="field"><label class="label">33 a 60 m³</label><input type="number" id="wM3" value="0" oninput="calcAgua()"></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label class="label">Contador (€)</label><input type="number" step="0.01" id="wCont" value="2.48" oninput="calcAgua()"></div>
+          <div class="field"><label class="label">Cuota Alc. (€)</label><input type="number" step="0.01" id="wAlc" value="5.45" oninput="calcAgua()"></div>
+          <div class="field"><label class="label">Canon fijo (€)</label><input type="number" step="0.0001" id="wCan" value="11.2075" oninput="calcAgua()"></div>
+        </div>
+        <div class="field"><label class="label">Regularización aplazamiento canon (€)</label><input type="number" step="0.01" id="wReg" value="0" oninput="calcAgua()"></div>
+        <div class="subbox row"><span style="font-weight:700">TOTAL IMPORTE FACTURA</span><span class="val" id="wTotal">35,96 €</span></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveBill('Agua','Agua')">Guardar</button>
+      </div>
+    `);
+    calcAgua();
+  } else {
+    openModal(`
+      <h2 style="margin-top:0">FACTURA DE TELEFONÍA</h2>
+      <div class="card">
+        <div class="field"><label class="label">Fecha de cargo</label><input id="bDate" value="${dateDef}"></div>
+        <div class="field"><label class="label">Cuenta de origen</label><select id="bAcc">${state.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}</select></div>
+        <div class="grid-2">
+          <div class="field"><label class="label">Importe Total (€)</label><input type="number" step="0.01" id="tTotal" value="65.00"></div>
+          <div class="field"><label class="label">Consumo (GB)</label><input type="number" id="tGb" value="50"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveBill('Telefonía','Telefonía e Internet')">Guardar</button>
+      </div>
+    `);
+  }
+}
+
+let lastBillCalc = { total: 0, units: 0 };
+function calcLuz() {
+  const days = +document.getElementById('lDays').value || 0;
+  const kw = +document.getElementById('lKw').value || 0;
+  const pot = days * kw * ((+document.getElementById('lPunta').value||0) + (+document.getElementById('lValle').value||0));
+  const k1 = +document.getElementById('lKwh1').value || 0;
+  const k2 = +document.getElementById('lKwh2').value || 0;
+  const ene = k1*(+document.getElementById('lP1').value||0) + k2*(+document.getElementById('lP2').value||0);
+  const dto = ene * ((+document.getElementById('lDto').value||0)/100);
+  const exc = +document.getElementById('lExc').value || 0;
+  const bono = days * (+document.getElementById('lBono').value||0);
+  const baseElec = Math.max(0, pot + ene - dto - exc + bono);
+  const ie = baseElec * (+document.getElementById('lIe').value||0);
+  const serv = days*(+document.getElementById('lAlq').value||0) + (+document.getElementById('lProt').value||0);
+  const sub = baseElec + ie + serv;
+  const total = Math.max(0, sub * (1 + (+document.getElementById('lIva').value||21)/100) - (+document.getElementById('lSolar').value||0));
+  lastBillCalc = { total, units: k1 + k2 };
+  document.getElementById('lTotal').innerText = fmt(total);
+}
+
+function calcGas() {
+  const mes = +document.getElementById('gMes').value || 0;
+  const fijo = mes * (+document.getElementById('gFijo').value||0);
+  const k1 = +document.getElementById('gK1').value || 0;
+  const k2 = +document.getElementById('gK2').value || 0;
+  const ene = k1*(+document.getElementById('gP1').value||0) + k2*(+document.getElementById('gP2').value||0);
+  const imp = (k1 + k2) * (+document.getElementById('gImp').value||0);
+  const serv = (+document.getElementById('gAlq').value||0) + mes*(+document.getElementById('gPack').value||0);
+  const total = (fijo + ene + imp + serv) * (1 + (+document.getElementById('gIva').value||21)/100);
+  lastBillCalc = { total, units: k1 + k2 };
+  document.getElementById('gTotal').innerText = fmt(total);
+}
+
+function calcAgua() {
+  const m1 = +document.getElementById('wM1').value || 0;
+  const m2 = +document.getElementById('wM2').value || 0;
+  const m3 = +document.getElementById('wM3').value || 0;
+  const agua = (+document.getElementById('wCuota').value||0) + m1*0.4736 + m2*0.9957 + m3*2.073;
+  const alc = (+document.getElementById('wAlc').value||0) + m1*0.0653 + m2*0.157 + m3*0.2238;
+  const cont = +document.getElementById('wCont').value || 0;
+  const iva = (agua + alc)*0.10 + cont*0.21;
+  const canon = (+document.getElementById('wCan').value||0) + (m1+m2+m3)*0.441 + (+document.getElementById('wReg').value||0);
+  const total = agua + alc + cont + iva + canon;
+  lastBillCalc = { total, units: m1 + m2 + m3 };
+  document.getElementById('wTotal').innerText = fmt(total);
+}
+
+function saveBill(sup, con) {
+  if (sup === 'Telefonía') {
+    lastBillCalc = { total: +document.getElementById('tTotal').value || 0, units: +document.getElementById('tGb').value || 0 };
+  }
+  const date = document.getElementById('bDate').value || '31-12-2026';
+  const acc = document.getElementById('bAcc').value;
+  state.movements.unshift({
+    id: 'm' + Date.now(), date, type: 'gasto', cat: 'HOGAR', con,
+    det: state.suppliers[sup].provider, amount: Number(lastBillCalc.total.toFixed(2)),
+    user: 'Cuenta Común', ben: 'Familia', acc, kwh: lastBillCalc.units
+  });
+  const account = state.accounts.find(a => a.id === acc);
+  if (account) account.balance -= Number(lastBillCalc.total.toFixed(2));
+  saveState();
+  closeModal();
+  renderSuministros(document.getElementById('app'));
+}
+
+function renderEventos(el) {
+  const act = state.events.filter(e => e.status === 'active');
+  const clo = state.events.filter(e => e.status !== 'active');
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Eventos</h1>
+    <div class="card blue">
+      <div style="font-weight:700;margin-bottom:8px;color:#1D4ED8">Eventos Activos</div>
+      ${act.map(e => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${e.name}</div><div class="label">${e.user} · ${e.budget ? 'Presupuesto: '+fmt(e.budget) : 'Sin presupuesto tope'}</div></div>
+          <div class="val">${fmt(e.spent)}</div>
+        </div>
+      `).join('') || '<div class="label">Sin eventos activos</div>'}
+    </div>
+    <div class="card green">
+      <div style="font-weight:700;margin-bottom:8px;color:#047857">Eventos Finalizados</div>
+      ${clo.map(e => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${e.name}</div><div class="label">${e.user}</div></div>
+          <div class="val">${fmt(e.spent)}</div>
+        </div>
+      `).join('') || '<div class="label">Sin eventos finalizados</div>'}
+    </div>
+  `;
+}
+
+function renderInversiones(el) {
+  const act = state.investments.filter(i => i.status === 'active');
+  const clo = state.investments.filter(i => i.status !== 'active');
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Inversiones</h1>
+    <div class="card blue">
+      <div style="font-weight:700;margin-bottom:8px;color:#1D4ED8">Inversiones Activas</div>
+      ${act.map(i => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${i.name}</div><div class="label">${i.entity} · ${i.user} · ${i.date}</div></div>
+          <div style="text-align:right"><div class="val">${fmt(i.current)}</div><div class="label pos">+${fmt(i.current-i.invested)}</div></div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card green">
+      <div style="font-weight:700;margin-bottom:8px;color:#047857">Inversiones Cerradas</div>
+      ${clo.map(i => `<div class="subbox row"><div>${i.name}</div><div class="val">${fmt(i.current)}</div></div>`).join('') || '<div class="label">Sin posiciones cerradas</div>'}
+    </div>
+  `;
+}
+
+function renderNominas(el) {
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Nóminas</h1>
+    <div class="card">
+      ${state.payrolls.map(p => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${p.company} · ${p.date}</div><div class="label">${p.user} · Bruto: ${fmt(p.gross)} · IRPF: -${fmt(p.irpf)}</div></div>
+          <div class="val pos">${fmt(p.net)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderCalcNomina(el) {
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Calculadora de Nómina</h1>
+    ${state.payrollSplit.map(b => `
+      <div class="card ${b.color}">
+        <div style="font-weight:700;margin-bottom:8px">${b.bank}</div>
+        ${b.items.map(it => `<div class="subbox row"><span>${it.label}</span><span class="val">${fmt(it.amount)}</span></div>`).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderDeudas(el) {
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Deudas</h1>
+    <div class="card">
+      ${state.debts.map(d => `
+        <div class="subbox row">
+          <div><div style="font-weight:700">${d.name}</div><div class="label">${d.user} · Cuota: ${fmt(d.quota)}/mes</div></div>
+          <div class="val neg">-${fmt(d.remaining)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderConfig(el) {
+  el.innerHTML = `
+    <div class="row"><button class="btn btn-sm" onclick="render()">← Herramientas</button></div>
+    <h1>Configuración</h1>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">Sincronización iCloud Drive (Archivo Compartido)</div>
+      <div class="grid-2">
+        <button class="btn primary" onclick="exportJSON()">Guardar en iCloud (JSON)</button>
+        <button class="btn" onclick="importJSON()">Cargar desde iCloud</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">Movimientos CSV (DD-MM-AAAA)</div>
+      <button class="btn" onclick="exportCSV()">Exportar CSV (DD-MM-AAAA)</button>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px">Catálogo y Usuarios</div>
+      <div class="label">Usuarios: ${state.users.join(', ')}</div>
+      <div class="label" style="margin-top:4px">Beneficiarios: ${state.beneficiaries.join(', ')}</div>
+      <div class="label" style="margin-top:4px">Categorías cargadas: ${Object.keys(state.categories).length} · Fijos maestros: ${state.fixedMaster.length}</div>
+    </div>
+  `;
+}
+
+function openICloudModal() {
+  openModal(`
+    <h2 style="margin-top:0">SINCRONIZACIÓN ICLOUD DRIVE</h2>
+    <div class="card">
+      <div class="label" style="margin-bottom:10px">Guarda el archivo <b>finanzas_datos.json</b> en tu carpeta compartida de iCloud Drive para que ambos iPhones compartan todos los datos.</div>
+      <button class="btn primary" style="margin-bottom:8px" onclick="exportJSON()">Exportar / Actualizar archivo en iCloud</button>
+      <button class="btn" onclick="importJSON()">Cargar archivo actualizado desde iCloud</button>
+    </div>
+    <button class="btn" onclick="closeModal()">Cerrar</button>
+  `);
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'finanzas_datos.json';
+  a.click();
+}
+
+function importJSON() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json';
+  inp.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        state = JSON.parse(ev.target.result);
+        saveState();
+        closeModal();
+        render();
+        alert('Datos sincronizados desde iCloud correctamente');
+      } catch (err) { alert('Archivo JSON no válido'); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+function exportCSV() {
+  const rows = [['Fecha','Tipo','Categoria','Concepto','Detalle','Importe','Pagador','Beneficiario']];
+  state.movements.forEach(m => rows.push([m.date, m.type, m.cat, m.con, m.det||'', m.amount, m.user, m.ben||'']));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'movimientos_finanzas.csv';
+  a.click();
+}
+
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+render();
+</script>
+</body>
+</html>
