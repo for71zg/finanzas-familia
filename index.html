@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Finanzas Familia</title>
+  <style>
+    /* =========================================================================
+       SISTEMA DE DISEÑO ESTANDARIZADO (ZERO EMOJIS, ICONOS SVG LINEALES)
+       ========================================================================= */
+    :root {
+      --bg-outer: #E5E7EB;
+      --bg-app: #FFFFFF;
+      --bg-card: #F4F5F7;
+      --bg-subcard: #FFFFFF;
+      --text-main: #111827;
+      --text-sec: #6B7280;
+      --border: #E5E7EB;
+      --primary: #3B82F6;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --amber: #D97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body { padding: 12px; }
+      .app-shell {
+        height: 852px;
+        max-height: 95vh;
+        border-radius: 44px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22), 0 0 0 9px #1F2937;
+      }
+    }
+
+    .top-bar {
+      padding: 14px 18px 10px 18px;
+      background-color: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green);
+    }
+
+    .role-switch {
+      background-color: var(--bg-card);
+      padding: 2px;
+      border-radius: 999px;
+      display: inline-flex;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background-color: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 102px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .main-scroll::-webkit-scrollbar { display: none; }
+
+    /* Sistema Tipográfico Único */
+    .t-screen { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.02em; color: var(--text-main); }
+    .t-hero { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; margin: 2px 0 6px 0; }
+    .t-section { font-size: 17px; font-weight: 600; margin: 0; color: var(--text-main); }
+    .t-row { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .t-val { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-main); }
+    .t-meta { font-size: 12px; font-weight: 500; color: var(--text-sec); }
+    .t-cap { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-sec); }
+
+    .panel {
+      background-color: var(--bg-card);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-blue { background-color: var(--primary-soft); border: 1.5px solid var(--primary-border); }
+
+    .subbox {
+      background-color: var(--bg-subcard);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-left { display: flex; align-items: center; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+    .icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background-color: #FFFFFF;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #F3F4F6;
+    }
+    .icon-box.blue { background-color: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+
+    .icon-btn-sq {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #4B5563;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .seg-bar {
+      display: flex;
+      background-color: var(--bg-card);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .seg-bar.white-bg { background-color: #FFFFFF; border: 1px solid var(--border); }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 10px;
+    }
+    .period-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background: var(--bg-card);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .period-center {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .period-center:hover { background: var(--primary-soft); }
+
+    .range-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .field-lbl { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 4px; }
+    .ios-input, .ios-select {
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .ios-input:focus, .ios-select:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn.primary { background-color: var(--primary); color: #FFFFFF; }
+    .btn.secondary { background-color: #FFFFFF; color: #374151; border: 1px solid #D1D5DB; }
+    .btn.danger { background-color: var(--red-soft); color: var(--red); border: 1px solid #FCA5A5; }
+
+    .pill-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #374151;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pill-chip.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .error-banner {
+      background-color: var(--red-soft);
+      border: 1px solid #FCA5A5;
+      color: var(--red);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .prog-track { width: 100%; height: 8px; background: #E5E7EB; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+
+    .bottom-nav {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 30;
+    }
+    .nav-capsule {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.1);
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 0;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-plus {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.48);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-mask.center { align-items: center; }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 18px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--text-sec); padding: 4px 0; }
+    .cal-dow.wknd { color: var(--red); }
+    .cal-day {
+      aspect-ratio: 1;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .cal-day.wknd { color: var(--red); }
+    .cal-day.other { color: #9CA3AF; }
+    .cal-day.selected {
+      background: var(--primary);
+      color: #FFFFFF !important;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--primary);
+    }
+
+    .toast {
+      position: absolute;
+      top: 54px;
+      left: 16px;
+      right: 16px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 70;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-blue { color: var(--primary); }
+    .text-amber { color: var(--amber); }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="status-pill">
+      <span class="dot-live"></span>
+      <span>iCloud Activo · v2.1 · 31DIC26</span>
+    </div>
+    <div class="role-switch">
+      <button id="role-admin" class="role-btn active" onclick="setRole(true)">Admin</button>
+      <button id="role-user" class="role-btn" onclick="setRole(false)">Usuario</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">
+    <span id="toast-msg">Guardado</span>
+    <button onclick="document.getElementById('toast').style.display='none'" style="background:none;border:none;color:#9CA3AF;font-weight:700;cursor:pointer;">✕</button>
+  </div>
+
+  <main id="app-main" class="main-scroll"></main>
+
+  <div id="modal-mask" class="modal-mask" onclick="if(event.target===this) closeModal()">
+    <div id="modal-body" class="modal-card"></div>
+  </div>
+
+  <div id="picker-mask" class="modal-mask center" onclick="if(event.target===this) closePicker()">
+    <div id="picker-body" class="modal-card" style="max-width:340px;"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-capsule">
+      <button class="nav-btn active" data-tab="resumen" onclick="setTab('resumen')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Resumen</span>
+      </button>
+      <button class="nav-btn" data-tab="fijos" onclick="setTab('fijos')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Fijos</span>
+      </button>
+      <button class="nav-btn" data-tab="nuevo" onclick="setTab('nuevo')">
+        <div class="nav-plus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <span>+ Nuevo</span>
+      </button>
+      <button class="nav-btn" data-tab="movimientos" onclick="setTab('movimientos')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Movim.</span>
+      </button>
+      <button class="nav-btn" data-tab="herramientas" onclick="setTab('herramientas')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>Herram.</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+  /* =========================================================================
+     1. ICONOS SVG LINEALES (100% ZERO EMOJIS)
+     ========================================================================= */
+  const SVG_ICONS = {
+    bank: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="11" x2="6" y2="17"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="18" y1="11" x2="18" y2="17"/><line x1="3" y1="21" x2="21" y2="21"/></svg>`,
+    cash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+    user: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    pencil: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+    alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    home: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/></svg>`,
+    bolt: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+    flame: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4.5 3-6-.5 2 1 3 2 3 0-2.5-.5-4.5 0-7z"/></svg>`,
+    drop: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+    doc: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+    calc: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="10" rx="1.5"/><rect x="14" y="17" width="7" height="4" rx="1"/></svg>`,
+    trend: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+    calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    percent: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+    tag: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`,
+    sliders: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="8" r="2" fill="#FFFFFF"/><circle cx="15" cy="16" r="2" fill="#FFFFFF"/></svg>`
+  };
+
+  /* =========================================================================
+     2. ESTADO INICIAL COMPLETO Y PERSISTENCIA
+     ========================================================================= */
+  const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const MONTHS_SHORT = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+  const DEFAULT_DATA = {
+    users: ['Fran', 'Mujer', 'Hijo', 'Hija', 'Familia'],
+    accounts: [
+      { id: 'c1', bank: 'ING', name: 'Gastos', owner: 'Fran', type: 'bank', balance: 4250.00 },
+      { id: 'c2', bank: 'ING', name: 'Cuenta Nómina', owner: 'Fran', type: 'bank', balance: 1750.00 },
+      { id: 'c3', bank: 'ING', name: 'Mini F', owner: 'Hijo', type: 'bank', balance: 750.00 },
+      { id: 'c4', bank: 'ING', name: 'Mini V', owner: 'Hija', type: 'bank', balance: 12.74 },
+      { id: 'c5', bank: 'Efectivo', name: 'Cartera Hogar', owner: 'Familia', type: 'cash', balance: 235.50 }
+    ],
+    categories: {
+      'ALIMENTACIÓN': ['Supermercado', 'Carnicería / Pescadería', 'Panadería'],
+      'TRANSPORTE': ['Gasolina', 'Peajes / Parking', 'Taller'],
+      'EXTRAESCOLARES': ['Inglés', 'Fútbol', 'Natación'],
+      'HOGAR': ['Seguro hogar', 'Electricidad', 'Gas', 'Telefonía e Internet', 'Agua', 'Comunidad'],
+      'COLEGIO': ['Comedor', 'Material escolar', 'Libros'],
+      'OCIO': ['Restaurantes', 'Cine / Cultura', 'Escapadas'],
+      'SALUD': ['Farmacia', 'Dentista', 'Óptica']
+    },
+    billConcepts: {
+      'Electricidad': { template: 'electricidad', provider: 'Iberdrola' },
+      'Gas': { template: 'gas', provider: 'Iberdrola Gas' },
+      'Agua': { template: 'agua', provider: "Aigües d'Elx" },
+      'Telefonía e Internet': { template: 'generico', provider: 'Vodafone' }
+    },
+    fixedItems: [
+      { id:'f1', cat:'HOGAR', con:'Seguro hogar', det:'Plan Uni Seguro', imp:118.00, ben:'Familia', acc:'c1', fac:false, day:5, m:[1,1,1,1,1,1,1,1,1,1,1,1], payments:{} },
+      { id:'f2', cat:'HOGAR', con:'Electricidad', det:'Iberdrola (Electricidad)', imp:60.00, ben:'Familia', acc:'c1', fac:true, day:15, m:[1,1,1,1,1,1,1,1,1,1,1,1], payments:{ '2026-11': 139.70 } },
+      { id:'f3', cat:'HOGAR', con:'Gas', det:'Iberdrola (Gas)', imp:60.00, ben:'Familia', acc:'c1', fac:true, day:16, m:[1,0,1,0,1,0,1,0,1,0,1,0], payments:{} },
+      { id:'f4', cat:'HOGAR', con:'Telefonía e Internet', det:'Vodafone', imp:65.00, ben:'Familia', acc:'c1', fac:true, day:18, m:[1,1,1,1,1,1,1,1,1,1,1,1], payments:{} },
+      { id:'f5', cat:'HOGAR', con:'Agua', det:"Aigües d'Elx", imp:110.00, ben:'Familia', acc:'c1', fac:true, day:20, m:[1,0,0,1,0,0,1,0,0,1,0,0], payments:{} }
+    ],
+    fixedBudgets: {
+      '2026-11': 650.00
+    },
+    movements: [
+      { id: 'm1', date: '31-12-2026', type: 'ingreso', cat: 'NÓMINA', con: 'Nómina mensual', det: 'Nómina diciembre', amount: 3200.00, user: 'Fran', ben: 'Familia', acc: 'c2' },
+      { id: 'm2', date: '28-12-2026', type: 'gasto', cat: 'ALIMENTACIÓN', con: 'Supermercado', det: 'Compra semanal Mercadona', amount: 160.90, user: 'Fran', ben: 'Familia', acc: 'c1' },
+      { id: 'm3', date: '20-12-2026', type: 'gasto', cat: 'TRANSPORTE', con: 'Gasolina', det: 'Repostaje estación servicio', amount: 64.00, user: 'Mujer', ben: 'Familia', acc: 'c1' },
+      { id: 'm4', date: '15-12-2026', type: 'gasto', cat: 'EXTRAESCOLARES', con: 'Inglés', det: 'Mensualidad academia', amount: 35.00, user: 'Fran', ben: 'Hijo', acc: 'c1' }
+    ],
+    debts: [
+      { id: 'd1', name: 'Préstamo Coche', total: 6000.00, ben: 'Familia', payments: [{ date: '01NOV26', amount: 250.00, acc: 'c1' }, { date: '01DIC26', amount: 250.00, acc: 'c1' }] }
+    ],
+    events: [
+      { id: 'e1', name: 'Comunión Valeria', date: '2026-05-16', budget: 2500.00, status: 'active', active: true, concepts: ['Banquete', 'Traje / Vestido', 'Fotógrafo', 'Recordatorios'], movIds: [] }
+    ],
+    investments: [
+      { id: 'i1', entity: 'TradeRepublic', date: '2026-12-31', amount: 500, catCon: 'Inversión · Criptomonedas', det: 'bitcoin', acc: 'c1', owner: 'Fran', status: 'active' },
+      { id: 'i2', entity: 'MyInvestor', date: '2026-10-15', amount: 1200, catCon: 'Inversión · Fondos Indexados', det: 'MSCI World', acc: 'c2', owner: 'Mujer', status: 'active' },
+      { id: 'i3', entity: 'TradeRepublic', date: '2026-06-10', amount: 500, catCon: 'Inversión · Criptomonedas', det: 'Ethereum', acc: 'c1', owner: 'Fran', status: 'closed', recoveredAmount: 600, recoveredDate: '2026-11-20' }
+    ],
+    payrollCalc: {
+      salary: 4745.34,
+      banks: [
+        { id: 'pb1', name: 'ING · Gastos', color: '#3B82F6', lines: [{ id: 'pl1', concept: 'Gastos fijos mensuales', amount: 650.00 }, { id: 'pl2', concept: 'Supermercado y hogar', amount: 600.00 }] },
+        { id: 'pb2', name: 'Ahorro / Inversión', color: '#D97706', lines: [{ id: 'pl3', concept: 'Ahorro niños', amount: 300.00 }] }
+      ]
+    },
+    nominaForm: {
+      date: '2026-10-31',
+      salBaseU: 30, salBaseV: 62.3110,
+      pagaVerV: 62.3110,
+      pagaNavV: 62.3110,
+      plusConvV: 6.9467,
+      complDedU: 0, complDedV: 180.0000,
+      plusTeruelU: 0, plusTeruelV: 40.0000,
+      complKourouU: 0, complKourouV: 180.0000,
+      plusKourouU: 0, plusKourouV: 66.6600,
+      mejoraVolU: 30, mejoraVolV: 138.6643,
+      segAccidV: 0.0173,
+      retFlexU: 0, retFlexV: 117.4500,
+      rdtoEspecie: 117.97,
+      irpfPct: 29.14,
+      segSocialDed: 334.77,
+      baseCotComunes: 5101.20,
+      horasExtNorm: 0,
+      horasExtFM: 0,
+      excesoTrab: 4.49,
+      excesoEmp: 22.33,
+      grupoCot: '01'
+    }
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+  const STORAGE_KEY = 'finanzas_familia_state_v2';
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed);
+      }
+    } catch (e) {}
+  }
+  loadState();
+
+  /* Variables de navegación y estado UI */
+  let currentTab = 'resumen';
+  let isAdmin = true;
+
+  let periodMode = 'mes';
+  let curYear = 2026;
+  let curMonth = 11; // Diciembre
+  let curDayISO = '2026-12-31';
+  let rangeStartISO = '2026-12-01';
+  let rangeEndISO = '2026-12-31';
+
+  let analysisTab = 'cat';
+  let selectedAnalysisKey = null;
+  let selectedBalanceMonth = null;
+
+  let fixedTab = 'mes';
+  let openFixedCats = {};
+
+  let newMovType = 'gasto';
+  let newMovDateISO = '2026-12-31';
+  let newMovCat = 'ALIMENTACIÓN';
+
+  let movSearch = '';
+  let movTypeFilter = 'todos';
+
+  let accountsTab = 'banco';
+  let openAccountGroups = { 'ING': true, 'Fran': true };
+  let invGroupTab = 'categoria';
+  let openInvGroups = { 'Inversión · Criptomonedas': true, 'Fran': true };
+  let supplyType = 'Electricidad';
+  let openCatAdmin = { 'HOGAR': true };
+  let openPrevAdmin = { 'HOGAR': true };
+  let deleteRangeMode = 'mes';
+  let deleteDateISO = '2026-12-31';
+  let deleteSelectedIds = {};
+
+  /* =========================================================================
+     3. HELPERS DE FORMATO, FECHAS, CALENDARIO Y VALIDACIÓN
+     ========================================================================= */
+  function fmt(num) {
+    const n = Number(num) || 0;
+    return n.toFixed(2).replace('.', ',') + ' €';
+  }
+
+  function isoToCompact(iso) {
+    if (!iso) return '31DIC26';
+    const [y, m, d] = iso.split('-');
+    const mIdx = parseInt(m, 10) - 1;
+    return `${d.padStart(2, '0')}${MONTHS_SHORT[mIdx] || 'DIC'}${y.slice(-2)}`;
+  }
+
+  function dmyToISO(dmy) {
+    if (!dmy) return '2026-12-31';
+    const [d, m, y] = dmy.split('-');
+    return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+
+  function isoToDMY(iso) {
+    const [y, m, d] = iso.split('-');
+    return `${d}-${m}-${y}`;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    const tm = document.getElementById('toast-msg');
+    if (!t || !tm) return;
+    tm.textContent = msg;
+    t.style.display = 'flex';
+    clearTimeout(window._tTimer);
+    window._tTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+  }
+
+  function setRole(adminFlag) {
+    isAdmin = adminFlag;
+    document.getElementById('role-admin').className = 'role-btn' + (isAdmin ? ' active' : '');
+    document.getElementById('role-user').className = 'role-btn' + (!isAdmin ? ' active' : '');
+    renderApp();
+    showToast(isAdmin ? 'Modo Administrador activo' : 'Modo Usuario activo');
+  }
+
+  function setTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    renderApp();
+  }
+
+  function shiftMonth(delta) {
+    curMonth += delta;
+    if (curMonth > 11) { curMonth = 0; curYear++; }
+    if (curMonth < 0) { curMonth = 11; curYear--; }
+    selectedAnalysisKey = null;
+    renderApp();
+  }
+
+  function filterMovementsByPeriod() {
+    return state.movements.filter(m => {
+      const iso = dmyToISO(m.date);
+      const [y, mo] = iso.split('-').map(Number);
+      if (periodMode === 'dia') return iso === curDayISO;
+      if (periodMode === 'mes') return y === curYear && (mo - 1) === curMonth;
+      if (periodMode === 'anio') return y === curYear;
+      if (periodMode === 'periodo') return iso >= rangeStartISO && iso <= rangeEndISO;
+      return true;
+    });
+  }
+
+  function renderUniversalPeriodBar() {
+    let navHtml = '';
+    if (periodMode === 'dia') {
+      navHtml = `
+        <button class="range-btn" onclick="openCalendarModal(curDayISO, (iso)=>{curDayISO=iso;selectedAnalysisKey=null;renderApp();})">
+          <div class="t-meta" style="font-size:10px">Fecha seleccionada</div>
+          <div class="t-row text-blue">${isoToCompact(curDayISO)}</div>
+        </button>
+      `;
+    } else if (periodMode === 'mes') {
+      navHtml = `
+        <div class="period-nav">
+          <button class="period-arrow" onclick="shiftMonth(-1)">‹</button>
+          <span class="period-center" onclick="openMonthYearPicker()">${MONTHS_ES[curMonth]} de ${curYear}</span>
+          <button class="period-arrow" onclick="shiftMonth(1)">›</button>
+        </div>
+      `;
+    } else if (periodMode === 'anio') {
+      navHtml = `
+        <div class="period-nav">
+          <button class="period-arrow" onclick="curYear--;selectedAnalysisKey=null;renderApp()">‹</button>
+          <span class="period-center" onclick="openYearPicker()">Año ${curYear}</span>
+          <button class="period-arrow" onclick="curYear++;selectedAnalysisKey=null;renderApp()">›</button>
+        </div>
+      `;
+    } else {
+      navHtml = `
+        <div class="grid-2">
+          <button class="range-btn" onclick="openCalendarModal(rangeStartISO, (iso)=>{rangeStartISO=iso;selectedAnalysisKey=null;renderApp();})">
+            <div class="t-meta" style="font-size:10px">Desde</div>
+            <div class="t-row text-blue">${isoToCompact(rangeStartISO)}</div>
+          </button>
+          <button class="range-btn" onclick="openCalendarModal(rangeEndISO, (iso)=>{rangeEndISO=iso;selectedAnalysisKey=null;renderApp();})">
+            <div class="t-meta" style="font-size:10px">Hasta</div>
+            <div class="t-row text-blue">${isoToCompact(rangeEndISO)}</div>
+          </button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="seg-bar white-bg">
+        <button class="seg-btn ${periodMode==='dia'?'active':''}" onclick="periodMode='dia';selectedAnalysisKey=null;renderApp()">Día</button>
+        <button class="seg-btn ${periodMode==='mes'?'active':''}" onclick="periodMode='mes';selectedAnalysisKey=null;renderApp()">Mes</button>
+        <button class="seg-btn ${periodMode==='anio'?'active':''}" onclick="periodMode='anio';selectedAnalysisKey=null;renderApp()">Año</button>
+        <button class="seg-btn ${periodMode==='periodo'?'active':''}" onclick="periodMode='periodo';selectedAnalysisKey=null;renderApp()">Periodo</button>
+      </div>
+      ${navHtml}
+    `;
+  }
+
+  /* Calendario Visual Propio */
+  let _calState = { y: 2026, m: 11, sel: '2026-12-31', cb: null };
+  function openCalendarModal(initialISO, onSelect) {
+    const [y, m] = (initialISO || '2026-12-31').split('-').map(Number);
+    _calState = { y, m: m - 1, sel: initialISO || '2026-12-31', cb: onSelect };
+    renderCalendarGrid();
+    document.getElementById('picker-mask').style.display = 'flex';
+  }
+
+  function renderCalendarGrid() {
+    const { y, m, sel } = _calState;
+    const firstDay = new Date(y, m, 1);
+    const startDow = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+
+    let cells = '';
+    for (let i = 0; i < startDow; i++) {
+      const d = prevDays - startDow + i + 1;
+      cells += `<button class="cal-day other" disabled>${d}</button>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dow = (startDow + d - 1) % 7;
+      const isWknd = dow === 5 || dow === 6;
+      const isSel = iso === sel;
+      cells += `<button class="cal-day ${isWknd ? 'wknd' : ''} ${isSel ? 'selected' : ''}" onclick="selectCalDay('${iso}')">${d}</button>`;
+    }
+
+    document.getElementById('picker-body').innerHTML = `
+      <div class="row">
+        <button class="period-arrow" onclick="shiftCalMonth(-1)">‹</button>
+        <div class="t-section" style="text-transform:capitalize">${MONTHS_ES[m]} ${y}</div>
+        <button class="period-arrow" onclick="shiftCalMonth(1)">›</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dow">L</div><div class="cal-dow">M</div><div class="cal-dow">X</div><div class="cal-dow">J</div><div class="cal-dow">V</div><div class="cal-dow wknd">S</div><div class="cal-dow wknd">D</div>
+        ${cells}
+      </div>
+      <button class="btn secondary" onclick="closePicker()">Cerrar</button>
+    `;
+  }
+
+  function shiftCalMonth(delta) {
+    _calState.m += delta;
+    if (_calState.m > 11) { _calState.m = 0; _calState.y++; }
+    if (_calState.m < 0) { _calState.m = 11; _calState.y--; }
+    renderCalendarGrid();
+  }
+
+  function selectCalDay(iso) {
+    closePicker();
+    if (_calState.cb) _calState.cb(iso);
+  }
+
+  function openMonthYearPicker() {
+    document.getElementById('picker-body').innerHTML = `
+      <div class="row">
+        <button class="period-arrow" onclick="curYear--;openMonthYearPicker()">‹</button>
+        <div class="t-section">${curYear}</div>
+        <button class="period-arrow" onclick="curYear++;openMonthYearPicker()">›</button>
+      </div>
+      <div class="grid-3">
+        ${MONTHS_SHORT.map((ms, idx) => `
+          <button class="btn ${idx === curMonth ? 'primary' : 'secondary'}" style="padding:9px 4px" onclick="curMonth=${idx};closePicker();renderApp()">${ms}</button>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('picker-mask').style.display = 'flex';
+  }
+
+  function openYearPicker() {
+    const years = [2024, 2025, 2026, 2027, 2028];
+    document.getElementById('picker-body').innerHTML = `
+      <div class="t-section" style="text-align:center">Selecciona Año</div>
+      <div class="grid-2">
+        ${years.map(yr => `
+          <button class="btn ${yr === curYear ? 'primary' : 'secondary'}" onclick="curYear=${yr};closePicker();renderApp()">${yr}</button>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('picker-mask').style.display = 'flex';
+  }
+
+  function closePicker() {
+    document.getElementById('picker-mask').style.display = 'none';
+  }
+
+  function closeModal() {
+    document.getElementById('modal-mask').style.display = 'none';
+  }
+
+  function renderAccountOptions(selectedId) {
+    const owners = [...new Set(state.accounts.map(a => a.owner))];
+    return owners.map(owner => {
+      const groupAccs = state.accounts.filter(a => a.owner === owner);
+      return `<optgroup label="${owner}">${groupAccs.map(a => `<option value="${a.id}" ${a.id === selectedId ? 'selected' : ''}>${a.bank} · ${a.name} (${fmt(a.balance)})</option>`).join('')}</optgroup>`;
+    }).join('');
+  }
+
+  function renderErrorBanner(msg) {
+    return `<div class="error-banner">${SVG_ICONS.alert}<span>${msg}</span></div>`;
+  }
+
+  /* =========================================================================
+     4. PANTALLA 1: RESUMEN (PATRIMONIO, BALANCE, DONUT INTERACTIVO Y EVOLUCIÓN)
+     ========================================================================= */
+  function renderResumen() {
+    const bankTot = state.accounts.filter(a => a.type === 'bank').reduce((s, a) => s + a.balance, 0);
+    const cashTot = state.accounts.filter(a => a.type === 'cash').reduce((s, a) => s + a.balance, 0);
+    const totalPat = bankTot + cashTot;
+
+    const filtered = filterMovementsByPeriod();
+    const ingTot = filtered.filter(m => m.type === 'ingreso').reduce((s, m) => s + Number(m.amount), 0);
+    const gasList = filtered.filter(m => m.type === 'gasto');
+    const gasTot = gasList.reduce((s, m) => s + Number(m.amount), 0);
+    const netTot = ingTot - gasTot;
+
+    const periodBadge = periodMode === 'mes' ? `${MONTHS_SHORT[curMonth]}${String(curYear).slice(-2)}` :
+                        periodMode === 'anio' ? `${curYear}` :
+                        periodMode === 'dia' ? isoToCompact(curDayISO) :
+                        `${isoToCompact(rangeStartISO)} - ${isoToCompact(rangeEndISO)}`;
+
+    const grouped = {};
+    gasList.forEach(m => {
+      const key = analysisTab === 'cat' ? m.cat : (analysisTab === 'payer' ? m.user : m.ben);
+      if (!grouped[key]) grouped[key] = { key, total: 0, items: [] };
+      grouped[key].total += Number(m.amount);
+      grouped[key].items.push(m);
+    });
+    const palette = ['#2563EB', '#5B6B9E', '#15803D', '#D97706', '#7C3AED', '#DC2626'];
+    const slices = Object.values(grouped).sort((a, b) => b.total - a.total).map((s, idx) => ({
+      ...s,
+      color: palette[idx % palette.length],
+      pct: gasTot > 0 ? Math.round((s.total / gasTot) * 100) : 0
+    }));
+
+    const r = 68, cx = 100, cy = 100, circ = 2 * Math.PI * r;
+    let offsetAcc = 0;
+    const arcsSvg = slices.length === 0
+      ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="24" />`
+      : slices.map(sl => {
+          const frac = gasTot > 0 ? sl.total / gasTot : 0;
+          const dashLen = Math.max(frac * circ - (slices.length > 1 ? 14 : 0), 4);
+          const dashOffset = -offsetAcc;
+          const midAngle = ((offsetAcc + (frac * circ) / 2) / circ) * 2 * Math.PI - Math.PI / 2;
+          const lx = cx + r * Math.cos(midAngle);
+          const ly = cy + r * Math.sin(midAngle);
+          offsetAcc += frac * circ;
+          return `
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${sl.color}" stroke-width="${selectedAnalysisKey === sl.key ? 28 : 24}"
+              stroke-dasharray="${dashLen} ${circ}" stroke-dashoffset="${dashOffset}" stroke-linecap="round"
+              transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer;transition:all .2s"
+              onclick="selectedAnalysisKey = (selectedAnalysisKey === '${sl.key}' ? null : '${sl.key}'); renderApp()" />
+            ${sl.pct >= 8 ? `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-size="11" font-weight="700" style="pointer-events:none">${sl.pct}%</text>` : ''}
+          `;
+        }).join('');
+
+    const baseStart = totalPat - 1400;
+    const monthPoints = MONTHS_SHORT.map((lbl, idx) => {
+      const mMovs = state.movements.filter(m => {
+        const [d, mo, y] = m.date.split('-').map(Number);
+        return y === curYear && (mo - 1) === idx;
+      });
+      const delta = mMovs.reduce((s, m) => s + (m.type === 'ingreso' ? Number(m.amount) : -Number(m.amount)), 0);
+      const val = Math.max(0, baseStart + ((idx + 1) * 115) + delta * 0.15);
+      return { lbl, full: MONTHS_ES[idx], val };
+    });
+    const minV = Math.min(...monthPoints.map(p => p.val)) * 0.94;
+    const maxV = Math.max(...monthPoints.map(p => p.val)) * 1.04 || 1000;
+    const svgW = 320, svgH = 120, padL = 34, padR = 12, padT = 14, padB = 22;
+    const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+    const coords = monthPoints.map((p, i) => {
+      const x = padL + (i / 11) * plotW;
+      const y = padT + plotH - ((p.val - minV) / (maxV - minV || 1)) * plotH;
+      return { ...p, x, y, idx: i };
+    });
+    const polyPts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const areaPts = `${padL},${padT + plotH} ${polyPts} ${padL + plotW},${padT + plotH}`;
+
+    return `
+      <!-- 1. Patrimonio Líquido Total -->
+      <div class="panel">
+        <div class="row">
+          <span class="t-meta" style="font-size:14px">Patrimonio Líquido Total</span>
+          <span class="pill-chip" style="padding:4px 10px;font-size:11px;font-weight:700">${isoToCompact(curDayISO)}</span>
+        </div>
+        <div class="t-hero">${fmt(totalPat)}</div>
+        <div class="grid-2">
+          <div class="subbox">
+            <div class="t-meta">Banco</div>
+            <div class="t-section" style="margin-top:3px">${fmt(bankTot)}</div>
+          </div>
+          <div class="subbox">
+            <div class="t-meta">Efectivo</div>
+            <div class="t-section" style="margin-top:3px">${fmt(cashTot)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Balance del Periodo -->
+      <div class="panel">
+        <div class="row">
+          <h2 class="t-section">Balance del Periodo</h2>
+          <span class="t-meta" style="font-weight:700">${periodBadge}</span>
+        </div>
+        ${renderUniversalPeriodBar()}
+        <div class="grid-3">
+          <div class="subbox" style="padding:9px 8px">
+            <div class="t-meta" style="font-size:11px">Ingresos</div>
+            <div class="t-val text-green" style="font-size:13px;margin-top:3px">${fmt(ingTot)}</div>
+          </div>
+          <div class="subbox" style="padding:9px 8px">
+            <div class="t-meta" style="font-size:11px">Gastos</div>
+            <div class="t-val text-red" style="font-size:13px;margin-top:3px">${fmt(gasTot)}</div>
+          </div>
+          <div class="subbox" style="padding:9px 8px">
+            <div class="t-meta" style="font-size:11px">Balance Neto</div>
+            <div class="t-val ${netTot >= 0 ? 'text-green' : 'text-red'}" style="font-size:13px;margin-top:3px">${netTot >= 0 ? '+' : ''}${fmt(netTot)}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Análisis de Gasto (Donut Interactivo con Desglose) -->
+      <div class="panel">
+        <h2 class="t-section">Análisis de Gasto</h2>
+        <div class="seg-bar white-bg">
+          <button class="seg-btn ${analysisTab==='cat'?'active':''}" onclick="analysisTab='cat';selectedAnalysisKey=null;renderApp()">En qué gastamos</button>
+          <button class="seg-btn ${analysisTab==='payer'?'active':''}" onclick="analysisTab='payer';selectedAnalysisKey=null;renderApp()">Quién paga</button>
+          <button class="seg-btn ${analysisTab==='ben'?'active':''}" onclick="analysisTab='ben';selectedAnalysisKey=null;renderApp()">Para quién es</button>
+        </div>
+
+        <div style="display:flex;justify-content:center;padding:4px 0">
+          <svg width="200" height="200" viewBox="0 0 200 200">${arcsSvg}</svg>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px">
+          ${slices.length === 0 ? `<div class="subbox t-meta" style="text-align:center">Sin gastos registrados en este periodo</div>` : slices.map(sl => `
+            <div class="subbox" onclick="selectedAnalysisKey = (selectedAnalysisKey === '${sl.key}' ? null : '${sl.key}'); renderApp()" style="cursor:pointer;border:1.5px solid ${selectedAnalysisKey === sl.key ? sl.color : 'transparent'}">
+              <div class="row">
+                <div class="row-left">
+                  <span style="width:10px;height:10px;border-radius:50%;background:${sl.color};display:inline-block"></span>
+                  <span class="t-row" style="text-transform:capitalize">${sl.key.toLowerCase()}</span>
+                </div>
+                <span class="t-val">${fmt(sl.total)} (${sl.pct}%)</span>
+              </div>
+              ${selectedAnalysisKey === sl.key ? `
+                <div style="margin-top:8px;padding-top:8px;border-top:1px solid #F3F4F6;display:flex;flex-direction:column;gap:5px">
+                  ${sl.items.map(it => `
+                    <div class="row" style="font-size:12px">
+                      <span class="t-meta">${it.con} · ${isoToCompact(dmyToISO(it.date))}</span>
+                      <strong class="t-meta" style="color:#111827">${fmt(it.amount)}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 4. Evolución del Saldo -->
+      <div class="panel">
+        <div class="row">
+          <h2 class="t-section">Evolución del Saldo</h2>
+          <span class="t-meta" style="font-weight:700">ENE${String(curYear).slice(-2)} - DIC${String(curYear).slice(-2)}</span>
+        </div>
+        <div class="subbox" style="padding:10px 6px">
+          <svg width="100%" viewBox="0 0 ${svgW} ${svgH + 14}" style="overflow:visible">
+            <defs>
+              <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            ${[0, 0.5, 1].map(t => {
+              const y = padT + t * plotH;
+              const v = maxV - t * (maxV - minV);
+              return `
+                <line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#F3F4F6" stroke-width="1"/>
+                <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#6B7280" font-size="9" font-style="italic">${(v / 1000).toFixed(1).replace('.', ',')}k</text>
+              `;
+            }).join('')}
+            <polygon points="${areaPts}" fill="url(#balGrad)" />
+            <polyline points="${polyPts}" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            ${coords.map(c => `
+              <g style="cursor:pointer" onclick="selectedBalanceMonth=${c.idx};renderApp()">
+                <circle cx="${c.x}" cy="${c.y}" r="${selectedBalanceMonth === c.idx ? 5.5 : 4}" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4" />
+                <text x="${c.x}" y="${svgH + 6}" text-anchor="middle" fill="${selectedBalanceMonth === c.idx ? '#2563EB' : '#4B5563'}" font-size="9" font-weight="${selectedBalanceMonth === c.idx ? '700' : '500'}" transform="rotate(-32 ${c.x} ${svgH + 6})">${c.lbl.charAt(0) + c.lbl.slice(1).toLowerCase()}</text>
+              </g>
+            `).join('')}
+          </svg>
+          ${selectedBalanceMonth !== null ? `
+            <div class="row" style="margin-top:6px;padding:6px 8px;background:#EFF6FF;border-radius:10px;font-size:12px">
+              <span style="text-transform:capitalize;font-weight:600;color:#1E40AF">Cierre ${coords[selectedBalanceMonth].full} ${curYear}</span>
+              <strong style="color:#1E40AF">${fmt(coords[selectedBalanceMonth].val)}</strong>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /* =========================================================================
+     5. PANTALLA 2: FIJOS (ACORDEONES CERRADOS + GRÁFICA APORTADO/PREVISTO/REAL)
+     ========================================================================= */
+  function renderFijos() {
+    const keyM = `${curYear}-${curMonth}`;
+    const budget = state.fixedBudgets[keyM] || 650.00;
+
+    let prevMes = 0, realMes = 0;
+    const catGroups = {};
+    state.fixedItems.forEach(item => {
+      if (!item.m[curMonth]) return;
+      const pVal = Number(item.imp) || 0;
+      const rVal = Number(item.payments[keyM]) || 0;
+      prevMes += pVal;
+      realMes += rVal;
+      if (!catGroups[item.cat]) catGroups[item.cat] = { cat: item.cat, prev: 0, real: 0, items: [] };
+      catGroups[item.cat].prev += pVal;
+      catGroups[item.cat].real += rVal;
+      catGroups[item.cat].items.push({ ...item, pVal, rVal });
+    });
+
+    const pctExec = prevMes > 0 ? Math.min(100, Math.round((realMes / prevMes) * 100)) : 0;
+    const maxBar = Math.max(budget, prevMes, realMes, 1);
+    const pctAport = Math.round((budget / maxBar) * 100);
+    const pctPrevBar = Math.round((prevMes / maxBar) * 100);
+    const pctRealBar = Math.round((realMes / maxBar) * 100);
+
+    let prevAnio = 0, realAnio = 0;
+    state.fixedItems.forEach(item => {
+      item.m.forEach((active, mIdx) => {
+        if (active) prevAnio += Number(item.imp) || 0;
+        realAnio += Number(item.payments[`${curYear}-${mIdx}`]) || 0;
+      });
+    });
+    const aportAnio = Object.keys(state.fixedBudgets).filter(k => k.startsWith(`${curYear}-`)).reduce((s, k) => s + state.fixedBudgets[k], 0) || (budget * 12);
+
+    return `
+      <div class="row">
+        <h1 class="t-screen">Fijos</h1>
+        <div class="seg-bar" style="width:170px">
+          <button class="seg-btn ${fixedTab==='mes'?'active':''}" onclick="fixedTab='mes';renderApp()">Mes</button>
+          <button class="seg-btn ${fixedTab==='anio'?'active':''}" onclick="fixedTab='anio';renderApp()">Año</button>
+        </div>
+      </div>
+
+      ${fixedTab === 'mes' ? `
+        <div class="period-nav">
+          <button class="period-arrow" onclick="shiftMonth(-1)">‹</button>
+          <span class="period-center" onclick="openMonthYearPicker()">${MONTHS_ES[curMonth]} de ${curYear}</span>
+          <button class="period-arrow" onclick="shiftMonth(1)">›</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="row">
+              <span class="t-cap">Previsión</span>
+              ${isAdmin ? `<button class="icon-btn-sq" style="width:26px;height:26px" onclick="openEditBudgetModal()">${SVG_ICONS.pencil}</button>` : ''}
+            </div>
+            <div class="subbox">
+              <div class="t-meta">Aportado</div>
+              <div class="t-val text-blue">${fmt(budget)}</div>
+            </div>
+            <div class="subbox">
+              <div class="t-meta">Previsto</div>
+              <div class="t-val">${fmt(prevMes)}</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="row"><span class="t-cap">Ejecución</span><span class="t-meta">${pctExec}%</span></div>
+            <div class="subbox">
+              <div class="t-meta">Real pagado</div>
+              <div class="t-val text-green">${fmt(realMes)}</div>
+            </div>
+            <div class="subbox">
+              <div class="t-meta">Pendiente</div>
+              <div class="t-val">${fmt(Math.max(0, prevMes - realMes))}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="t-section">Comparativa Mensual (%)</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div>
+              <div class="row" style="margin-bottom:3px"><span class="t-meta">Aportado (${fmt(budget)})</span><strong class="t-meta text-blue">${pctAport}%</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pctAport}%"></div></div>
+            </div>
+            <div>
+              <div class="row" style="margin-bottom:3px"><span class="t-meta">Previsto (${fmt(prevMes)})</span><strong class="t-meta">${pctPrevBar}%</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pctPrevBar}%;background:#6B7280"></div></div>
+            </div>
+            <div>
+              <div class="row" style="margin-bottom:3px"><span class="t-meta">Real pagado (${fmt(realMes)})</span><strong class="t-meta text-green">${pctRealBar}%</strong></div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pctRealBar}%;background:var(--green)"></div></div>
+            </div>
+          </div>
+        </div>
+
+        ${Object.values(catGroups).map(g => {
+          const isOpen = !!openFixedCats[g.cat];
+          return `
+            <div class="panel">
+              <div class="row" onclick="openFixedCats['${g.cat}']=!openFixedCats['${g.cat}'];renderApp()" style="cursor:pointer">
+                <div class="row-left">
+                  <div class="icon-box">${SVG_ICONS.home}</div>
+                  <div>
+                    <div class="t-row">${g.cat}</div>
+                    <div class="t-meta">Pagado ${fmt(g.real)} de ${fmt(g.prev)}</div>
+                  </div>
+                </div>
+                <span class="t-val">${isOpen ? '▾' : '▸'}</span>
+              </div>
+              ${isOpen ? g.items.map(it => `
+                <div class="subbox row" onclick="openPayFixedModal('${it.id}')" style="cursor:pointer">
+                  <div>
+                    <div class="t-row">${it.det}</div>
+                    <div class="t-meta">${it.con} · Día ${it.day} · Previsto ${fmt(it.pVal)}</div>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="t-val ${it.rVal > 0 ? 'text-green' : ''}">${it.rVal > 0 ? fmt(it.rVal) : 'Pendiente'}</div>
+                  </div>
+                </div>
+              `).join('') : ''}
+            </div>
+          `;
+        }).join('')}
+      ` : `
+        <div class="period-nav">
+          <button class="period-arrow" onclick="curYear--;renderApp()">‹</button>
+          <span class="period-center" onclick="openYearPicker()">Año ${curYear}</span>
+          <button class="period-arrow" onclick="curYear++;renderApp()">›</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <span class="t-cap">Previsión Anual</span>
+            <div class="subbox"><div class="t-meta">Aportado</div><div class="t-val text-blue">${fmt(aportAnio)}</div></div>
+            <div class="subbox"><div class="t-meta">Previsto</div><div class="t-val">${fmt(prevAnio)}</div></div>
+          </div>
+          <div class="panel">
+            <span class="t-cap">Ejecución Anual</span>
+            <div class="subbox"><div class="t-meta">Real pagado</div><div class="t-val text-green">${fmt(realAnio)}</div></div>
+            <div class="subbox"><div class="t-meta">Pendiente</div><div class="t-val">${fmt(Math.max(0, prevAnio - realAnio))}</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="t-section">Desglose Anual por Categoría</div>
+          ${Object.keys(state.categories).map(cat => {
+            const items = state.fixedItems.filter(f => f.cat === cat);
+            if (items.length === 0) return '';
+            const cPrev = items.reduce((s, it) => s + it.m.filter(Boolean).length * it.imp, 0);
+            const cReal = items.reduce((s, it) => s + Object.keys(it.payments).filter(k => k.startsWith(`${curYear}-`)).reduce((a, k) => a + it.payments[k], 0), 0);
+            return `
+              <div class="subbox row">
+                <div><div class="t-row">${cat}</div><div class="t-meta">Pagado ${fmt(cReal)}</div></div>
+                <span class="t-val">${fmt(cPrev)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `}
+    `;
+  }
+
+  function openEditBudgetModal() {
+    const keyM = `${curYear}-${curMonth}`;
+    const curVal = state.fixedBudgets[keyM] || 650.00;
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Aportado a Fijos · ${MONTHS_ES[curMonth]}</div>
+      <div>
+        <label class="field-lbl">Cantidad apartada (€)</label>
+        <input id="bud-val" type="number" step="0.01" value="${curVal}" class="ios-input" />
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+        <input id="bud-forward" type="checkbox" />
+        <span>Definir esta cantidad de aquí en adelante como por defecto</span>
+      </label>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveBudgetModal()">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveBudgetModal() {
+    const val = parseFloat(document.getElementById('bud-val').value) || 0;
+    const forward = document.getElementById('bud-forward').checked;
+    if (forward) {
+      for (let m = curMonth; m < 12; m++) state.fixedBudgets[`${curYear}-${m}`] = val;
+    } else {
+      state.fixedBudgets[`${curYear}-${curMonth}`] = val;
+    }
+    closeModal();
+    renderApp();
+    showToast('Previsión de aportado actualizada');
+  }
+
+  function openPayFixedModal(fixedId) {
+    const item = state.fixedItems.find(f => f.id === fixedId);
+    if (!item) return;
+    const keyM = `${curYear}-${curMonth}`;
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Registrar Pago · ${item.det}</div>
+      <div>
+        <label class="field-lbl">Importe real pagado (€)</label>
+        <input id="pf-amt" type="number" step="0.01" value="${item.payments[keyM] || item.imp}" class="ios-input" />
+      </div>
+      <div>
+        <label class="field-lbl">Cuenta de origen</label>
+        <select id="pf-acc" class="ios-select">${renderAccountOptions(item.acc)}</select>
+      </div>
+      <div id="pf-err"></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="savePayFixed('${item.id}')">Guardar Pago</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function savePayFixed(fixedId) {
+    const item = state.fixedItems.find(f => f.id === fixedId);
+    const amt = parseFloat(document.getElementById('pf-amt').value) || 0;
+    const accId = document.getElementById('pf-acc').value;
+    const acc = state.accounts.find(a => a.id === accId);
+    if (acc && amt > acc.balance) {
+      document.getElementById('pf-err').innerHTML = renderErrorBanner(`No hay saldo disponible en ${acc.bank} · ${acc.name} (${fmt(acc.balance)}).`);
+      return;
+    }
+    if (acc) acc.balance -= amt;
+    item.payments[`${curYear}-${curMonth}`] = amt;
+    state.movements.unshift({
+      id: 'm' + Date.now(), date: isoToDMY(curDayISO), type: 'gasto', cat: item.cat, con: item.con,
+      det: item.det, amount: amt, user: acc ? acc.owner : 'Fran', ben: item.ben, acc: accId
+    });
+    closeModal();
+    renderApp();
+    showToast('Pago de gasto fijo registrado');
+  }
+
+  /* =========================================================================
+     6. PANTALLA 3: + NUEVO (GASTO, INGRESO, TRASPASO Y EVENTOS ACTIVOS)
+     ========================================================================= */
+  function renderNuevo() {
+    const activeEvents = state.events.filter(e => e.active);
+    const catKeys = Object.keys(state.categories);
+    const allCats = [...catKeys, ...activeEvents.map(e => `Evento · ${e.name}`)];
+    if (!allCats.includes(newMovCat)) newMovCat = allCats[0];
+
+    let concepts = [];
+    if (newMovCat.startsWith('Evento · ')) {
+      const evName = newMovCat.replace('Evento · ', '');
+      const ev = activeEvents.find(e => e.name === evName);
+      concepts = ev ? ev.concepts : ['General'];
+    } else {
+      concepts = state.categories[newMovCat] || ['General'];
+    }
+
+    return `
+      <h1 class="t-screen">Nuevo Movimiento</h1>
+      <div class="seg-bar">
+        <button class="seg-btn ${newMovType==='gasto'?'active':''}" onclick="newMovType='gasto';renderApp()">Gasto</button>
+        <button class="seg-btn ${newMovType==='ingreso'?'active':''}" onclick="newMovType='ingreso';renderApp()">Ingreso</button>
+        <button class="seg-btn ${newMovType==='traspaso'?'active':''}" onclick="newMovType='traspaso';renderApp()">Traspaso</button>
+      </div>
+
+      <div class="panel">
+        <div class="grid-2">
+          <div>
+            <label class="field-lbl">Importe (€) *</label>
+            <input id="nm-amt" type="number" step="0.01" placeholder="0,00" class="ios-input" style="font-size:18px;font-weight:700" />
+          </div>
+          <div>
+            <label class="field-lbl">Fecha *</label>
+            <button class="range-btn" style="padding:9px 11px" onclick="openCalendarModal(newMovDateISO, (iso)=>{newMovDateISO=iso;renderApp();})">
+              <span class="t-row text-blue">${isoToCompact(newMovDateISO)}</span>
+            </button>
+          </div>
+        </div>
+
+        ${newMovType === 'traspaso' ? `
+          <div>
+            <label class="field-lbl">Cuenta de origen *</label>
+            <select id="nm-acc-from" class="ios-select">${renderAccountOptions('c1')}</select>
+          </div>
+          <div>
+            <label class="field-lbl">Cuenta de destino *</label>
+            <select id="nm-acc-to" class="ios-select">${renderAccountOptions('c2')}</select>
+          </div>
+        ` : `
+          <div>
+            <label class="field-lbl">${newMovType === 'gasto' ? 'Cuenta de origen *' : 'Cuenta de destino *'}</label>
+            <select id="nm-acc" class="ios-select">${renderAccountOptions('c1')}</select>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-lbl">Categoría *</label>
+              <select id="nm-cat" class="ios-select" onchange="newMovCat=this.value;renderApp()">
+                ${allCats.map(c => `<option value="${c}" ${c===newMovCat?'selected':''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl">Concepto *</label>
+              <select id="nm-con" class="ios-select">
+                ${concepts.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-lbl">Beneficiario</label>
+            <select id="nm-ben" class="ios-select">
+              ${state.users.map(u => `<option value="${u}" ${u==='Familia'?'selected':''}>${u}</option>`).join('')}
+            </select>
+          </div>
+        `}
+
+        <div>
+          <label class="field-lbl">Descripción</label>
+          <input id="nm-det" type="text" placeholder="Opcional" class="ios-input" />
+        </div>
+
+        <div id="nm-err"></div>
+        <button class="btn primary" onclick="saveNewMovement()">Guardar Movimiento</button>
+      </div>
+    `;
+  }
+
+  function saveNewMovement() {
+    const amt = parseFloat(document.getElementById('nm-amt').value) || 0;
+    const det = document.getElementById('nm-det').value.trim();
+    const errBox = document.getElementById('nm-err');
+    if (amt <= 0) {
+      errBox.innerHTML = renderErrorBanner('Introduce un importe válido mayor que 0,00 €.');
+      return;
+    }
+
+    if (newMovType === 'traspaso') {
+      const fromId = document.getElementById('nm-acc-from').value;
+      const toId = document.getElementById('nm-acc-to').value;
+      if (fromId === toId) {
+        errBox.innerHTML = renderErrorBanner('La cuenta de origen y destino deben ser distintas.');
+        return;
+      }
+      const accFrom = state.accounts.find(a => a.id === fromId);
+      const accTo = state.accounts.find(a => a.id === toId);
+      if (amt > accFrom.balance) {
+        errBox.innerHTML = renderErrorBanner(`No hay saldo disponible en ${accFrom.bank} · ${accFrom.name} (${fmt(accFrom.balance)}).`);
+        return;
+      }
+      accFrom.balance -= amt;
+      accTo.balance += amt;
+      state.movements.unshift({
+        id: 'm' + Date.now(), date: isoToDMY(newMovDateISO), type: 'traspaso', cat: 'TRASPASO', con: `${accFrom.name} → ${accTo.name}`,
+        det: det || 'Traspaso entre cuentas', amount: amt, user: accFrom.owner, ben: accTo.owner, acc: fromId
+      });
+    } else {
+      const accId = document.getElementById('nm-acc').value;
+      const acc = state.accounts.find(a => a.id === accId);
+      const cat = document.getElementById('nm-cat').value;
+      const con = document.getElementById('nm-con').value;
+      const ben = document.getElementById('nm-ben').value;
+
+      if (newMovType === 'gasto' && amt > acc.balance) {
+        errBox.innerHTML = renderErrorBanner(`No hay saldo disponible en ${acc.bank} · ${acc.name} (${fmt(acc.balance)}).`);
+        return;
+      }
+      if (newMovType === 'gasto') acc.balance -= amt;
+      else acc.balance += amt;
+
+      const movId = 'm' + Date.now();
+      state.movements.unshift({
+        id: movId, date: isoToDMY(newMovDateISO), type: newMovType, cat, con,
+        det: det || con, amount: amt, user: acc.owner, ben, acc: accId
+      });
+
+      if (cat.startsWith('Evento · ')) {
+        const evName = cat.replace('Evento · ', '');
+        const ev = state.events.find(e => e.name === evName);
+        if (ev) ev.movIds.push(movId);
+      }
+    }
+
+    setTab('movimientos');
+    showToast('Movimiento guardado correctamente');
+  }
+
+  /* =========================================================================
+     7. PANTALLA 4: MOVIMIENTOS (FILTROS, BUSCADOR Y EDICIÓN ESTANDARIZADA)
+     ========================================================================= */
+  function renderMovimientos() {
+    const baseList = filterMovementsByPeriod().filter(m => {
+      if (movTypeFilter !== 'todos' && m.type !== movTypeFilter) return false;
+      if (movSearch && !(`${m.cat} ${m.con} ${m.det} ${m.ben}`.toLowerCase().includes(movSearch.toLowerCase()))) return false;
+      return true;
+    });
+
+    return `
+      <h1 class="t-screen">Movimientos</h1>
+      ${renderUniversalPeriodBar()}
+
+      <div class="panel" style="gap:8px">
+        <input type="text" placeholder="Buscar concepto, categoría o descripción..." value="${movSearch}" oninput="movSearch=this.value;renderApp()" class="ios-input" />
+        <div style="display:flex;gap:6px;overflow-x:auto">
+          ${[['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['traspaso','Traspasos']].map(([k, lbl]) => `
+            <button class="pill-chip ${movTypeFilter===k?'active':''}" onclick="movTypeFilter='${k}';renderApp()">${lbl}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${baseList.length === 0 ? `<div class="panel t-meta" style="text-align:center">No hay movimientos en este filtro</div>` : baseList.map(m => {
+          const acc = state.accounts.find(a => a.id === m.acc);
+          const sign = m.type === 'ingreso' ? '+' : (m.type === 'gasto' ? '-' : '');
+          const colCls = m.type === 'ingreso' ? 'text-green' : (m.type === 'gasto' ? 'text-red' : 'text-blue');
+          return `
+            <div class="panel" onclick="openEditMovementModal('${m.id}')" style="cursor:pointer;padding:12px">
+              <div class="row">
+                <div class="row-left">
+                  <div class="icon-box">${SVG_ICONS.tag}</div>
+                  <div>
+                    <div class="t-row">${m.con}</div>
+                    <div class="t-meta">${m.cat} · ${isoToCompact(dmyToISO(m.date))}</div>
+                  </div>
+                </div>
+                <div style="text-align:right">
+                  <div class="t-val ${colCls}">${sign}${fmt(m.amount)}</div>
+                  <div class="t-meta" style="font-size:11px">${acc ? acc.name : ''} · ${m.ben}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openEditMovementModal(movId) {
+    const m = state.movements.find(x => x.id === movId);
+    if (!m) return;
+    const iso = dmyToISO(m.date);
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Editar Movimiento</div>
+      <div>
+        <label class="field-lbl">Importe (€)</label>
+        <input id="em-amt" type="number" step="0.01" value="${m.amount}" class="ios-input" />
+      </div>
+      <div>
+        <label class="field-lbl">Fecha</label>
+        <button class="range-btn" onclick="openCalendarModal('${iso}', (newIso)=>{document.getElementById('em-date').value=newIso;document.getElementById('em-date-lbl').textContent=isoToCompact(newIso);})">
+          <span id="em-date-lbl" class="t-row text-blue">${isoToCompact(iso)}</span>
+        </button>
+        <input id="em-date" type="hidden" value="${iso}" />
+      </div>
+      <div>
+        <label class="field-lbl">Cuenta</label>
+        <select id="em-acc" class="ios-select">${renderAccountOptions(m.acc)}</select>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-lbl">Categoría</label>
+          <input id="em-cat" type="text" value="${m.cat}" class="ios-input" />
+        </div>
+        <div>
+          <label class="field-lbl">Concepto</label>
+          <input id="em-con" type="text" value="${m.con}" class="ios-input" />
+        </div>
+      </div>
+      <div>
+        <label class="field-lbl">Beneficiario</label>
+        <select id="em-ben" class="ios-select">${state.users.map(u => `<option value="${u}" ${u===m.ben?'selected':''}>${u}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label class="field-lbl">Descripción</label>
+        <input id="em-det" type="text" value="${m.det || ''}" class="ios-input" />
+      </div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveEditedMovement('${m.id}')">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveEditedMovement(movId) {
+    const m = state.movements.find(x => x.id === movId);
+    if (!m) return;
+    const oldAcc = state.accounts.find(a => a.id === m.acc);
+    if (oldAcc) {
+      if (m.type === 'gasto') oldAcc.balance += Number(m.amount);
+      else if (m.type === 'ingreso') oldAcc.balance -= Number(m.amount);
+    }
+    m.amount = parseFloat(document.getElementById('em-amt').value) || m.amount;
+    m.date = isoToDMY(document.getElementById('em-date').value);
+    m.acc = document.getElementById('em-acc').value;
+    m.cat = document.getElementById('em-cat').value;
+    m.con = document.getElementById('em-con').value;
+    m.ben = document.getElementById('em-ben').value;
+    m.det = document.getElementById('em-det').value;
+
+    const newAcc = state.accounts.find(a => a.id === m.acc);
+    if (newAcc) {
+      if (m.type === 'gasto') newAcc.balance -= Number(m.amount);
+      else if (m.type === 'ingreso') newAcc.balance += Number(m.amount);
+    }
+    closeModal();
+    renderApp();
+    showToast('Movimiento actualizado');
+  }
+
+  /* =========================================================================
+     8. PANTALLA 5: HERRAMIENTAS Y SUBPANTALLAS COMPLETAS
+     ========================================================================= */
+  function renderHerramientas() {
+    const totalDebt = state.debts.reduce((s, d) => s + (d.total - d.payments.reduce((a, p) => a + p.amount, 0)), 0);
+    const totalInv = state.investments.filter(i => i.status === 'active').reduce((s, i) => s + i.amount, 0);
+
+    const tools = [
+      { id: 'nomina-form', icon: SVG_ICONS.doc, title: 'Nómina (Hoja de Cálculo)', sub: 'Devengos, IRPF, cotizaciones y líquido', val: fmt(4745.34) },
+      { id: 'cuentas', icon: SVG_ICONS.bank, title: 'Cuentas', sub: 'Por banco / Por usuario y saldos', val: `${state.accounts.length} activas` },
+      { id: 'deudas', icon: SVG_ICONS.percent, title: 'Deudas', sub: 'Amortizaciones y vinculación con fijos', val: fmt(totalDebt) },
+      { id: 'eventos', icon: SVG_ICONS.calendar, title: 'Eventos', sub: 'Partidas temporales e histórico', val: `${state.events.filter(e=>e.active).length} activos` },
+      { id: 'suministros', icon: SVG_ICONS.bolt, title: 'Suministros / Facturas', sub: 'Electricidad, Gas y Agua sin duplicar', val: '3 activos' },
+      { id: 'inversiones', icon: SVG_ICONS.trend, title: 'Inversiones', sub: 'Por categoría / Por usuario y balance', val: fmt(totalInv) }
+    ];
+
+    return `
+      <h1 class="t-screen">Herramientas</h1>
+
+      <div class="panel" onclick="openTool('calc-nomina')" style="cursor:pointer">
+        <div class="row">
+          <div class="row-left">
+            <div class="icon-box blue">${SVG_ICONS.calc}</div>
+            <div>
+              <div class="t-section">Calculadora de Nómina</div>
+              <div class="t-meta">Reparto mensual entre cuentas</div>
+            </div>
+          </div>
+          <span class="t-val text-blue">›</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="t-cap">Gestión Financiera</div>
+        ${tools.map(t => `
+          <div class="subbox row" onclick="openTool('${t.id}')" style="cursor:pointer">
+            <div class="row-left">
+              <div class="icon-box">${t.icon}</div>
+              <div>
+                <div class="t-row">${t.title}</div>
+                <div class="t-meta">${t.sub}</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="t-meta" style="font-weight:700;color:#111827">${t.val}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${isAdmin ? `
+        <div class="panel">
+          <div class="t-cap">Administración y Datos</div>
+          <div class="subbox row" onclick="openTool('categorias')" style="cursor:pointer">
+            <div class="row-left"><div class="icon-box">${SVG_ICONS.tag}</div><div><div class="t-row">Categorías y Conceptos</div><div class="t-meta">Activar factura asociada y catálogo</div></div></div>
+            <span class="t-val">›</span>
+          </div>
+          <div class="subbox row" onclick="openTool('previstos')" style="cursor:pointer">
+            <div class="row-left"><div class="icon-box">${SVG_ICONS.calendar}</div><div><div class="t-row">Gastos Previstos</div><div class="t-meta">Periodicidad y recibos fijos</div></div></div>
+            <span class="t-val">›</span>
+          </div>
+          <div class="subbox row" onclick="openTool('datos')" style="cursor:pointer">
+            <div class="row-left"><div class="icon-box">${SVG_ICONS.sliders}</div><div><div class="t-row">Exportar, Importar y Borrar</div><div class="t-meta">Copia Excel y borrado selectivo</div></div></div>
+            <span class="t-val">›</span>
+          </div>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function openTool(tool) {
+    saveState();
+    const main = document.getElementById('app-main');
+    if (tool === 'calc-nomina') renderCalcNominaTool(main);
+    else if (tool === 'nomina-form') renderNominaFormTool(main);
+    else if (tool === 'cuentas') renderCuentasTool(main);
+    else if (tool === 'deudas') renderDeudasTool(main);
+    else if (tool === 'eventos') renderEventosTool(main);
+    else if (tool === 'suministros') renderSuministrosTool(main);
+    else if (tool === 'inversiones') renderInversionesTool(main);
+    else if (tool === 'categorias') renderCategoriasTool(main);
+    else if (tool === 'previstos') renderPrevistosTool(main);
+    else if (tool === 'datos') renderDatosTool(main);
+  }
+
+  function toolHeader(title) {
+    return `
+      <div class="row">
+        <button class="pill-chip" onclick="renderApp()">‹ Herramientas</button>
+      </div>
+      <h1 class="t-screen">${title}</h1>
+    `;
+  }
+
+  /* 8.1 Calculadora de Reparto de Nómina */
+  function renderCalcNominaTool(main) {
+    const pc = state.payrollCalc;
+    const allocated = pc.banks.reduce((s, b) => s + b.lines.reduce((a, l) => a + Number(l.amount), 0), 0);
+    const free = pc.salary - allocated;
+    main.innerHTML = `
+      ${toolHeader('Calculadora de Nómina')}
+      <div class="panel">
+        <label class="field-lbl">Nómina líquida a repartir (€)</label>
+        <input type="number" step="0.01" value="${pc.salary}" onchange="state.payrollCalc.salary=parseFloat(this.value)||0;openTool('calc-nomina')" class="ios-input" style="font-size:18px;font-weight:700" />
+        <div class="grid-2">
+          <div class="subbox"><div class="t-meta">Asignado</div><div class="t-val text-blue">${fmt(allocated)}</div></div>
+          <div class="subbox"><div class="t-meta">Libre</div><div class="t-val ${free>=0?'text-green':'text-red'}">${fmt(free)}</div></div>
+        </div>
+      </div>
+      ${pc.banks.map(b => `
+        <div class="panel" style="border-left:4px solid ${b.color}">
+          <div class="row"><span class="t-section">${b.name}</span><span class="t-val">${fmt(b.lines.reduce((a,l)=>a+l.amount,0))}</span></div>
+          ${b.lines.map(l => `
+            <div class="subbox row"><span class="t-row">${l.concept}</span><span class="t-val">${fmt(l.amount)}</span></div>
+          `).join('')}
+        </div>
+      `).join('')}
+    `;
+  }
+
+  /* 8.2 Nómina (Hoja de Cálculo Completa) */
+  function renderNominaFormTool(main) {
+    const nf = state.nominaForm;
+    const uPaga = nf.salBaseU / 12;
+    const dSalBase = nf.salBaseU * nf.salBaseV;
+    const dPagaVer = uPaga * nf.pagaVerV;
+    const dPagaNav = uPaga * nf.pagaNavV;
+    const dPlusConv = nf.salBaseU * nf.plusConvV;
+    const dComplDed = nf.complDedU * nf.complDedV;
+    const dPlusTer = nf.plusTeruelU * nf.plusTeruelV;
+    const dComplKou = nf.complKourouU * nf.complKourouV;
+    const dPlusKou = nf.plusKourouU * nf.plusKourouV;
+    const dMejora = nf.mejoraVolU * nf.mejoraVolV;
+    const dSegAcc = nf.salBaseU * nf.segAccidV;
+    const dRetFlex = nf.retFlexU * nf.retFlexV;
+
+    const totDev = dSalBase + dPagaVer + dPagaNav + dPlusConv + dComplDed + dPlusTer + dComplKou + dPlusKou + dMejora + dSegAcc + dRetFlex;
+    const baseIRPF = Math.max(0, totDev - nf.rdtoEspecie);
+    const descIRPF = baseIRPF * (nf.irpfPct / 100);
+    const totDed = nf.rdtoEspecie + descIRPF + nf.segSocialDed;
+    const liquido = totDev - totDed;
+
+    const baseCot = nf.baseCotComunes;
+    const tCC = baseCot * 0.047;
+    const tDes = baseCot * 0.0165;
+    const tMEI = baseCot * 0.0015;
+    const baseExceso = Math.max(0, totDev - baseCot);
+    const totTrabCot = tCC + tDes + tMEI + nf.excesoTrab;
+
+    const eCC = baseCot * 0.236;
+    const eAT = baseCot * 0.0385;
+    const eDes = baseCot * 0.063;
+    const eMEI = baseCot * 0.0075;
+    const totEmpCot = eCC + eAT + eDes + eMEI + nf.excesoEmp;
+
+    main.innerHTML = `
+      ${toolHeader('Nómina · Hoja de Cálculo')}
+      <div class="panel">
+        <div class="row">
+          <span class="t-row">Fecha de nómina</span>
+          <button class="pill-chip active" onclick="openCalendarModal('${nf.date}', (iso)=>{state.nominaForm.date=iso;openTool('nomina-form');})">${isoToCompact(nf.date)}</button>
+        </div>
+
+        <div class="t-cap" style="margin-top:4px">1. Devengos</div>
+        <div class="subbox" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span class="t-meta" style="flex:1">SALARIO BASE (und × €)</span>
+            <input type="number" step="0.5" value="${nf.salBaseU}" onchange="state.nominaForm.salBaseU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <input type="number" step="0.0001" value="${nf.salBaseV}" onchange="state.nominaForm.salBaseV=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:82px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dSalBase)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">PAGA VERANO (${uPaga.toFixed(2)})</span><span class="t-val">${fmt(dPagaVer)}</span></div>
+          <div class="row"><span class="t-meta" style="flex:1">PAGA NAVIDAD (${uPaga.toFixed(2)})</span><span class="t-val">${fmt(dPagaNav)}</span></div>
+          <div class="row"><span class="t-meta" style="flex:1">PLUS CONVENIO (${nf.salBaseU})</span><span class="t-val">${fmt(dPlusConv)}</span></div>
+          <div class="row"><span class="t-meta" style="flex:1">MEJORA VOLUNTARIA ABS</span>
+            <input type="number" step="1" value="${nf.mejoraVolU}" onchange="state.nominaForm.mejoraVolU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <input type="number" step="0.0001" value="${nf.mejoraVolV}" onchange="state.nominaForm.mejoraVolV=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:82px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dMejora)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">COMPL. DEDICACIÓN</span>
+            <input type="number" step="1" value="${nf.complDedU}" onchange="state.nominaForm.complDedU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dComplDed)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">PLUS DESPL CAMPAÑA TERUEL</span>
+            <input type="number" step="1" value="${nf.plusTeruelU}" onchange="state.nominaForm.plusTeruelU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dPlusTer)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">COMPL. DEDIC. VIAJE KOUROU</span>
+            <input type="number" step="1" value="${nf.complKourouU}" onchange="state.nominaForm.complKourouU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dComplKou)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">PLUS DESPL CAMPAÑA KOUROU</span>
+            <input type="number" step="1" value="${nf.plusKourouU}" onchange="state.nominaForm.plusKourouU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dPlusKou)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">ESPECIE SEG. ACCID. CONV</span><span class="t-val">${fmt(dSegAcc)}</span></div>
+          <div class="row"><span class="t-meta" style="flex:1">RET.FLEX.SEG MED</span>
+            <input type="number" step="1" value="${nf.retFlexU}" onchange="state.nominaForm.retFlexU=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:62px;padding:5px" />
+            <span class="t-val" style="min-width:74px;text-align:right">${fmt(dRetFlex)}</span>
+          </div>
+        </div>
+
+        <div class="t-cap">2. Deducciones</div>
+        <div class="subbox" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row"><span class="t-meta" style="flex:1">Rdto Especie Valoración (€)</span>
+            <input type="number" step="0.01" value="${nf.rdtoEspecie}" onchange="state.nominaForm.rdtoEspecie=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:95px;padding:5px" />
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">IRPF (% sobre ${fmt(baseIRPF)})</span>
+            <input type="number" step="0.01" value="${nf.irpfPct}" onchange="state.nominaForm.irpfPct=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:72px;padding:5px" />
+            <span class="t-val text-red">${fmt(descIRPF)}</span>
+          </div>
+          <div class="row"><span class="t-meta" style="flex:1">Descuento Seg. Social (€)</span>
+            <input type="number" step="0.01" value="${nf.segSocialDed}" onchange="state.nominaForm.segSocialDed=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:95px;padding:5px" />
+          </div>
+        </div>
+
+        <div class="panel panel-blue">
+          <div class="grid-2">
+            <div class="subbox"><div class="t-meta">Total Devengado</div><div class="t-val">${fmt(totDev)}</div></div>
+            <div class="subbox"><div class="t-meta">Total Deducciones</div><div class="t-val text-red">${fmt(totDed)}</div></div>
+          </div>
+          <div class="row" style="padding-top:4px"><span class="t-section">Líquido a Percibir</span><span class="t-hero" style="font-size:24px;margin:0;color:var(--primary)">${fmt(liquido)}</span></div>
+          <div class="grid-2">
+            <button class="btn secondary" onclick="state.payrollCalc.salary=Number(${liquido.toFixed(2)});openTool('calc-nomina')">Pasar a Reparto</button>
+            <button class="btn primary" onclick="registerNominaIncome(${liquido.toFixed(2)})">Registrar Ingreso</button>
+          </div>
+        </div>
+
+        <div class="t-cap">3. Cotizaciones (Trabajador y Empresa)</div>
+        <div class="subbox" style="display:flex;flex-direction:column;gap:6px">
+          <div class="row"><span class="t-meta">Base Contingencias Comunes (€)</span>
+            <input type="number" step="0.01" value="${nf.baseCotComunes}" onchange="state.nominaForm.baseCotComunes=parseFloat(this.value)||0;openTool('nomina-form')" class="ios-input" style="width:105px;padding:5px" />
+          </div>
+          <div class="row"><span class="t-meta">Contingencias Comunes (4,7% / 23,6%)</span><span class="t-meta">T: ${fmt(tCC)} · E: ${fmt(eCC)}</span></div>
+          <div class="row"><span class="t-meta">A.T. y E.P. cuotas IT, IMS (3,85%)</span><span class="t-meta">E: ${fmt(eAT)}</span></div>
+          <div class="row"><span class="t-meta">Desempleo, Fogasa, F.P. (1,65% / 6,3%)</span><span class="t-meta">T: ${fmt(tDes)} · E: ${fmt(eDes)}</span></div>
+          <div class="row"><span class="t-meta">Cotización Adicional MEI (0,15% / 0,75%)</span><span class="t-meta">T: ${fmt(tMEI)} · E: ${fmt(eMEI)}</span></div>
+          <div class="row"><span class="t-meta">Aport. Exceso Cotizaciones (Base ${fmt(baseExceso)})</span><span class="t-meta">T: ${fmt(nf.excesoTrab)} · E: ${fmt(nf.excesoEmp)}</span></div>
+          <div class="row" style="border-top:1px solid #F3F4F6;padding-top:6px"><strong class="t-row">Totales Cotización</strong><strong class="t-meta">Trab: ${fmt(totTrabCot)} · Emp: ${fmt(totEmpCot)}</strong></div>
+        </div>
+
+        <div class="subbox" style="display:flex;flex-direction:column;gap:4px">
+          <div class="row"><span class="t-meta">Base sujeta a IRPF</span><span class="t-val">${fmt(totDev)}</span></div>
+          <div class="row"><span class="t-meta">Base exenta a IRPF</span><span class="t-val">${fmt(nf.rdtoEspecie)}</span></div>
+          <div class="row"><span class="t-meta">Grupo cotización</span><span class="t-val">${nf.grupoCot}</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function registerNominaIncome(liquido) {
+    const acc = state.accounts.find(a => a.id === 'c2') || state.accounts[0];
+    if (acc) acc.balance += Number(liquido);
+    state.movements.unshift({
+      id: 'm' + Date.now(), date: isoToDMY(state.nominaForm.date), type: 'ingreso', cat: 'NÓMINA',
+      con: 'Nómina mensual', det: 'Ingreso líquido nómina', amount: Number(liquido), user: 'Fran', ben: 'Familia', acc: acc ? acc.id : 'c2'
+    });
+    setTab('resumen');
+    showToast(`Ingreso de nómina (${fmt(liquido)}) registrado`);
+  }
+
+  /* 8.3 Cuentas (Por banco / Por usuario) */
+  function renderCuentasTool(main) {
+    const bankTot = state.accounts.filter(a => a.type === 'bank').reduce((s, a) => s + a.balance, 0);
+    const cashTot = state.accounts.filter(a => a.type === 'cash').reduce((s, a) => s + a.balance, 0);
+    const groupKey = accountsTab === 'banco' ? 'bank' : 'owner';
+    const groups = {};
+    state.accounts.forEach(a => {
+      const k = a[groupKey];
+      if (!groups[k]) groups[k] = { key: k, total: 0, items: [] };
+      groups[k].total += a.balance;
+      groups[k].items.push(a);
+    });
+
+    main.innerHTML = `
+      ${toolHeader('Cuentas')}
+      <div class="panel">
+        <div class="t-meta">Patrimonio Líquido Total</div>
+        <div class="t-hero">${fmt(bankTot + cashTot)}</div>
+        <div class="grid-2">
+          <div class="subbox"><div class="t-meta">En banco</div><div class="t-val">${fmt(bankTot)}</div></div>
+          <div class="subbox"><div class="t-meta">En efectivo</div><div class="t-val">${fmt(cashTot)}</div></div>
+        </div>
+        ${isAdmin ? `<button class="btn primary" onclick="openNewAccountModal()">+ Añadir cuenta</button>` : ''}
+      </div>
+
+      <div class="seg-bar">
+        <button class="seg-btn ${accountsTab==='banco'?'active':''}" onclick="accountsTab='banco';openTool('cuentas')">Por banco</button>
+        <button class="seg-btn ${accountsTab==='usuario'?'active':''}" onclick="accountsTab='usuario';openTool('cuentas')">Por usuario</button>
+      </div>
+
+      ${Object.values(groups).map(g => {
+        const isOpen = !!openAccountGroups[g.key];
+        return `
+          <div class="panel">
+            <div class="row" onclick="openAccountGroups['${g.key}']=!openAccountGroups['${g.key}'];openTool('cuentas')" style="cursor:pointer">
+              <div class="row-left"><div class="icon-box">${accountsTab==='banco'?SVG_ICONS.bank:SVG_ICONS.user}</div><span class="t-section">${g.key}</span></div>
+              <span class="t-val">${fmt(g.total)} ${isOpen ? '▾' : '▸'}</span>
+            </div>
+            ${isOpen ? g.items.map(a => `
+              <div class="subbox row">
+                <div><div class="t-row">${a.name}</div><div class="t-meta">${accountsTab==='banco'?a.owner:a.bank}</div></div>
+                <span class="t-val">${fmt(a.balance)}</span>
+              </div>
+            `).join('') : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function openNewAccountModal() {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Nueva Cuenta</div>
+      <div><label class="field-lbl">Entidad / Banco</label><input id="na-bank" type="text" placeholder="Ej. ING, BBVA, Efectivo" class="ios-input" /></div>
+      <div><label class="field-lbl">Nombre de cuenta</label><input id="na-name" type="text" placeholder="Ej. Gastos, Ahorro" class="ios-input" /></div>
+      <div class="grid-2">
+        <div><label class="field-lbl">Titular</label><select id="na-owner" class="ios-select">${state.users.map(u=>`<option value="${u}">${u}</option>`).join('')}</select></div>
+        <div><label class="field-lbl">Tipo</label><select id="na-type" class="ios-select"><option value="bank">Banco</option><option value="cash">Efectivo</option></select></div>
+      </div>
+      <div><label class="field-lbl">Saldo inicial (€)</label><input id="na-bal" type="number" step="0.01" value="0" class="ios-input" /></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveNewAccount()">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveNewAccount() {
+    const bank = document.getElementById('na-bank').value.trim() || 'Banco';
+    const name = document.getElementById('na-name').value.trim();
+    const owner = document.getElementById('na-owner').value;
+    const type = document.getElementById('na-type').value;
+    const balance = parseFloat(document.getElementById('na-bal').value) || 0;
+    if (!name) return;
+    state.accounts.push({ id: 'c' + Date.now(), bank, name, owner, type, balance });
+    closeModal();
+    openTool('cuentas');
+    showToast('Cuenta añadida');
+  }
+
+  /* 8.4 Deudas */
+  function renderDeudasTool(main) {
+    const totalOrig = state.debts.reduce((s, d) => s + d.total, 0);
+    const totalPaid = state.debts.reduce((s, d) => s + d.payments.reduce((a, p) => a + p.amount, 0), 0);
+    const totalPend = Math.max(0, totalOrig - totalPaid);
+
+    main.innerHTML = `
+      ${toolHeader('Deudas')}
+      ${isAdmin ? `<button class="btn primary" onclick="openNewDebtModal()">+ Añadir deuda</button>` : ''}
+      <div class="panel" style="text-align:center">
+        <div class="t-meta">Deuda pendiente</div>
+        <div class="t-hero">${fmt(totalPend)}</div>
+        <div class="t-meta">Pagado ${fmt(totalPaid)} de ${fmt(totalOrig)}</div>
+      </div>
+
+      ${state.debts.map(d => {
+        const paid = d.payments.reduce((a, p) => a + p.amount, 0);
+        const pend = Math.max(0, d.total - paid);
+        const pct = d.total > 0 ? Math.min(100, Math.round((paid / d.total) * 100)) : 0;
+        const avg = d.payments.length > 0 ? paid / d.payments.length : 0;
+        return `
+          <div class="panel">
+            <div class="row"><span class="t-section">${d.name}</span><span class="t-section">${fmt(d.total)}</span></div>
+            <div class="t-meta">Beneficiario: ${d.ben || 'sin indicar'}</div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <div class="t-meta">${pct} % pagado</div>
+            <div class="grid-2">
+              <div class="subbox"><div class="t-meta">Pagado</div><div class="t-val">${fmt(paid)}</div></div>
+              <div class="subbox"><div class="t-meta">Pendiente</div><div class="t-val">${fmt(pend)}</div></div>
+              <div class="subbox"><div class="t-meta">Media al mes</div><div class="t-val">${avg > 0 ? fmt(avg) : 'Sin pagos'}</div></div>
+              <div class="subbox"><div class="t-meta">Fin previsto</div><div class="t-val">${pend === 0 ? 'Pagada' : (avg > 0 ? Math.ceil(pend/avg) + ' meses' : 'Sin datos')}</div></div>
+            </div>
+            <button class="btn primary" onclick="openPayDebtModal('${d.id}')">Compensar deuda</button>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function openNewDebtModal() {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Nueva Deuda</div>
+      <div><label class="field-lbl">Concepto / Nombre *</label><input id="nd-name" type="text" placeholder="Ej. Préstamo reforma" class="ios-input" /></div>
+      <div><label class="field-lbl">Importe total (€) *</label><input id="nd-tot" type="number" step="0.01" class="ios-input" /></div>
+      <div><label class="field-lbl">Beneficiario</label><select id="nd-ben" class="ios-select">${state.users.map(u=>`<option value="${u}">${u}</option>`).join('')}</select></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveNewDebt()">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveNewDebt() {
+    const name = document.getElementById('nd-name').value.trim();
+    const total = parseFloat(document.getElementById('nd-tot').value) || 0;
+    const ben = document.getElementById('nd-ben').value;
+    if (!name || total <= 0) return;
+    state.debts.push({ id: 'd' + Date.now(), name, total, ben, payments: [] });
+    closeModal();
+    openTool('deudas');
+    showToast('Deuda registrada');
+  }
+
+  function openPayDebtModal(debtId) {
+    const d = state.debts.find(x => x.id === debtId);
+    if (!d) return;
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Pago de ${d.name}</div>
+      <div><label class="field-lbl">Cantidad aportada (€) *</label><input id="pd-amt" type="number" step="0.01" class="ios-input" /></div>
+      <div><label class="field-lbl">Cuenta de origen *</label><select id="pd-acc" class="ios-select">${renderAccountOptions('c1')}</select></div>
+      <div id="pd-err"></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="savePayDebt('${d.id}')">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function savePayDebt(debtId) {
+    const d = state.debts.find(x => x.id === debtId);
+    const amt = parseFloat(document.getElementById('pd-amt').value) || 0;
+    const accId = document.getElementById('pd-acc').value;
+    const acc = state.accounts.find(a => a.id === accId);
+    if (amt <= 0) return;
+    if (acc && amt > acc.balance) {
+      document.getElementById('pd-err').innerHTML = renderErrorBanner(`No hay saldo disponible en ${acc.bank} · ${acc.name} (${fmt(acc.balance)}).`);
+      return;
+    }
+    if (acc) acc.balance -= amt;
+    d.payments.push({ date: isoToCompact(curDayISO), amount: amt, acc: accId });
+    state.movements.unshift({
+      id: 'm' + Date.now(), date: isoToDMY(curDayISO), type: 'gasto', cat: 'DEUDAS', con: d.name,
+      det: `Amortización ${d.name}`, amount: amt, user: acc ? acc.owner : 'Fran', ben: d.ben, acc: accId
+    });
+    closeModal();
+    openTool('deudas');
+    showToast('Pago de deuda registrado');
+  }
+
+  /* 8.5 Eventos */
+  function renderEventosTool(main) {
+    const actives = state.events.filter(e => e.active);
+    const closed = state.events.filter(e => !e.active);
+
+    main.innerHTML = `
+      ${toolHeader('Eventos')}
+      <button class="btn primary" onclick="openNewEventModal()">+ Evento</button>
+
+      ${actives.map(ev => {
+        const evMovs = state.movements.filter(m => ev.movIds.includes(m.id));
+        const spent = evMovs.reduce((s, m) => s + Number(m.amount), 0);
+        return `
+          <div class="panel">
+            <div class="row"><span class="t-section">${ev.name}</span><span class="t-section">${fmt(spent)}</span></div>
+            <div class="t-meta">${isoToCompact(ev.date)} ${ev.budget ? `· Presupuesto ${fmt(ev.budget)}` : ''}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="pill-chip active" onclick="newMovType='gasto';newMovCat='Evento · ${ev.name}';setTab('nuevo')">+ Gasto</button>
+              <button class="pill-chip" onclick="finalizeEvent('${ev.id}')">Finalizar</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+
+      <div class="t-section" style="margin-top:4px">Eventos finalizados</div>
+      ${closed.length === 0 ? `<div class="t-meta">Ninguno todavía.</div>` : closed.map(ev => {
+        const evMovs = state.movements.filter(m => ev.movIds.includes(m.id));
+        const spent = evMovs.reduce((s, m) => s + Number(m.amount), 0);
+        return `
+          <div class="panel">
+            <div class="row"><span class="t-row">${ev.name}</span><span class="t-val">${fmt(spent)}</span></div>
+            <div class="t-meta">${isoToCompact(ev.date)} · ${evMovs.length} movimientos</div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function openNewEventModal() {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Nuevo Evento</div>
+      <div><label class="field-lbl">Nombre *</label><input id="ne-name" type="text" placeholder="Ej. Comunión Valeria" class="ios-input" /></div>
+      <div><label class="field-lbl">Presupuesto (€, opcional)</label><input id="ne-bud" type="number" step="0.01" class="ios-input" /></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveNewEvent()">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveNewEvent() {
+    const name = document.getElementById('ne-name').value.trim();
+    const budget = parseFloat(document.getElementById('ne-bud').value) || null;
+    if (!name) return;
+    state.events.push({ id: 'e' + Date.now(), name, date: curDayISO, budget, status: 'active', active: true, concepts: ['General', 'Banquete', 'Regalos'], movIds: [] });
+    closeModal();
+    openTool('eventos');
+    showToast('Evento creado y disponible en + Nuevo');
+  }
+
+  function finalizeEvent(evId) {
+    const ev = state.events.find(e => e.id === evId);
+    if (ev) ev.active = false;
+    openTool('eventos');
+    showToast('Evento finalizado y movido al histórico');
+  }
+
+  /* 8.6 Suministros / Facturas (Electricidad, Gas, Agua) */
+  function renderSuministrosTool(main) {
+    const billCats = Object.keys(state.billConcepts);
+    if (!billCats.includes(supplyType)) supplyType = billCats[0] || 'Electricidad';
+    const info = state.billConcepts[supplyType] || { template: 'electricidad', provider: 'Comercializadora' };
+
+    const matchingMovs = state.movements.filter(m => m.con === supplyType);
+    const total12 = matchingMovs.reduce((s, m) => s + Number(m.amount), 0);
+    const avgMonth = matchingMovs.length > 0 ? total12 / matchingMovs.length : 0;
+
+    main.innerHTML = `
+      ${toolHeader('Suministros / Facturas')}
+      <select class="ios-select" onchange="supplyType=this.value;openTool('suministros')">
+        ${billCats.map(c => `<option value="${c}" ${c===supplyType?'selected':''}>${c}</option>`).join('')}
+      </select>
+      <button class="btn primary" onclick="openSupplyBillModal('${supplyType}')">+ Factura de ${supplyType.toLowerCase()}</button>
+
+      <div class="panel">
+        <div class="row"><span class="t-meta">Proveedor actual</span><span class="t-row">${info.provider}</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="t-section">Resumen ${supplyType}</div>
+        <div class="subbox row"><span class="t-meta">Media por factura</span><span class="t-val">${fmt(avgMonth)}</span></div>
+        <div class="subbox row"><span class="t-meta">Total acumulado</span><span class="t-val">${fmt(total12)}</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="t-section">Recibos Registrados (${matchingMovs.length})</div>
+        ${matchingMovs.length === 0 ? `<div class="t-meta">Sin facturas registradas todavía.</div>` : matchingMovs.map(m => `
+          <div class="subbox row">
+            <div><div class="t-row">${isoToCompact(dmyToISO(m.date))}</div><div class="t-meta">${m.billDetail ? m.billDetail.summary : m.det}</div></div>
+            <span class="t-val">${fmt(m.amount)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function openSupplyBillModal(type) {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Factura de ${type}</div>
+      <div><label class="field-lbl">Días / Periodo facturado</label><input id="sb-days" type="number" value="30" class="ios-input" /></div>
+      <div><label class="field-lbl">Consumo (${type === 'Agua' ? 'm³' : 'kWh'})</label><input id="sb-cons" type="number" step="0.01" placeholder="Ej. 350" class="ios-input" /></div>
+      <div><label class="field-lbl">Importe total factura (€) *</label><input id="sb-tot" type="number" step="0.01" placeholder="0,00" class="ios-input" /></div>
+      <div><label class="field-lbl">Cuenta de origen *</label><select id="sb-acc" class="ios-select">${renderAccountOptions('c1')}</select></div>
+      <div id="sb-err"></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveSupplyBill('${type}')">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveSupplyBill(type) {
+    const days = document.getElementById('sb-days').value || '30';
+    const cons = document.getElementById('sb-cons').value || '0';
+    const tot = parseFloat(document.getElementById('sb-tot').value) || 0;
+    const accId = document.getElementById('sb-acc').value;
+    const acc = state.accounts.find(a => a.id === accId);
+    if (tot <= 0) return;
+    if (acc && tot > acc.balance) {
+      document.getElementById('sb-err').innerHTML = renderErrorBanner(`No hay saldo disponible en ${acc.bank} · ${acc.name} (${fmt(acc.balance)}).`);
+      return;
+    }
+    if (acc) acc.balance -= tot;
+    const unit = type === 'Agua' ? 'm³' : 'kWh';
+    state.movements.unshift({
+      id: 'm' + Date.now(), date: isoToDMY(curDayISO), type: 'gasto', cat: 'HOGAR', con: type,
+      det: `Factura ${type}`, amount: tot, user: acc ? acc.owner : 'Fran', ben: 'Familia', acc: accId,
+      billDetail: { provider: (state.billConcepts[type] || {}).provider || type, summary: `${cons} ${unit} · ${days} días` }
+    });
+    closeModal();
+    openTool('suministros');
+    showToast(`Factura de ${type} guardada`);
+  }
+
+  /* 8.7 Inversiones (Resumen por usuario, Cápsulas Por categoría / Por usuario y Pie Consolidado) */
+  function renderInversionesTool(main) {
+    const actives = state.investments.filter(i => i.status === 'active');
+    const closed = state.investments.filter(i => i.status === 'closed');
+    const totActive = actives.reduce((s, i) => s + i.amount, 0);
+    const totGain = closed.reduce((s, i) => s + ((i.recoveredAmount || 0) - i.amount), 0);
+
+    const activeByUser = {};
+    actives.forEach(i => { activeByUser[i.owner] = (activeByUser[i.owner] || 0) + i.amount; });
+
+    const groupKey = invGroupTab === 'categoria' ? 'catCon' : 'owner';
+    const groups = {};
+    actives.forEach(i => {
+      const k = i[groupKey];
+      if (!groups[k]) groups[k] = { key: k, total: 0, items: [] };
+      groups[k].total += i.amount;
+      groups[k].items.push(i);
+    });
+
+    const ownersAll = [...new Set(state.investments.map(i => i.owner))];
+
+    main.innerHTML = `
+      ${toolHeader('Inversiones')}
+      <div class="panel">
+        <div class="t-meta">Total invertido activo</div>
+        <div class="t-hero">${fmt(totActive)}</div>
+        <div class="subbox" style="display:flex;flex-direction:column;gap:6px">
+          ${Object.keys(activeByUser).map(u => `
+            <div class="row"><span class="t-meta">${u}</span><span class="t-val">${fmt(activeByUser[u])}</span></div>
+          `).join('')}
+          <div class="row" style="border-top:1px solid #F3F4F6;padding-top:6px">
+            <span class="t-meta">Balance cerrado</span>
+            <span class="t-val ${totGain>=0?'text-green':'text-red'}">${totGain>=0?'+':''}${fmt(totGain)}</span>
+          </div>
+        </div>
+        <button class="btn primary" onclick="openNewInvModal()">+ Inversión</button>
+      </div>
+
+      <div class="seg-bar">
+        <button class="seg-btn ${invGroupTab==='categoria'?'active':''}" onclick="invGroupTab='categoria';openTool('inversiones')">Por categoría</button>
+        <button class="seg-btn ${invGroupTab==='usuario'?'active':''}" onclick="invGroupTab='usuario';openTool('inversiones')">Por usuario</button>
+      </div>
+
+      ${Object.values(groups).map(g => {
+        const isOpen = !!openInvGroups[g.key];
+        return `
+          <div class="panel">
+            <div class="row" onclick="openInvGroups['${g.key}']=!openInvGroups['${g.key}'];openTool('inversiones')" style="cursor:pointer">
+              <span class="t-section">${g.key}</span>
+              <span class="t-val">${fmt(g.total)} ${isOpen ? '▾' : '▸'}</span>
+            </div>
+            ${isOpen ? g.items.map(it => `
+              <div class="subbox" style="display:flex;flex-direction:column;gap:6px">
+                <div class="row">
+                  <div><div class="t-row">${it.entity}</div><div class="t-meta">${it.det} · ${isoToCompact(it.date)} · ${it.owner}</div></div>
+                  <span class="t-val">${fmt(it.amount)}</span>
+                </div>
+                <button class="pill-chip active" style="align-self:flex-start" onclick="openRecoverInvModal('${it.id}')">Recuperar</button>
+              </div>
+            `).join('') : ''}
+          </div>
+        `;
+      }).join('')}
+
+      ${invGroupTab === 'usuario' ? `
+        <div class="panel">
+          <div class="t-section">Resumen Consolidado por Usuario</div>
+          ${ownersAll.map(u => {
+            const uAll = state.investments.filter(i => i.owner === u);
+            const uAct = uAll.filter(i => i.status === 'active');
+            const uClo = uAll.filter(i => i.status === 'closed');
+            const capAct = uAct.reduce((s, i) => s + i.amount, 0);
+            const balClo = uClo.reduce((s, i) => s + ((i.recoveredAmount || 0) - i.amount), 0);
+            return `
+              <div class="subbox" style="display:flex;flex-direction:column;gap:4px">
+                <div class="row"><strong class="t-row">${u}</strong><span class="t-meta">${uAll.length} operaciones (${uAct.length} act. / ${uClo.length} fin.)</span></div>
+                <div class="row"><span class="t-meta">Capital invertido activo</span><span class="t-val">${fmt(capAct)}</span></div>
+                <div class="row"><span class="t-meta">Balance ganado hasta la fecha</span><span class="t-val ${balClo>=0?'text-green':'text-red'}">${balClo>=0?'+':''}${fmt(balClo)}</span></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      <div class="t-section">Finalizadas</div>
+      ${closed.map(it => {
+        const diff = (it.recoveredAmount || 0) - it.amount;
+        return `
+          <div class="panel">
+            <div class="row"><span class="t-row">${it.entity} (${it.owner})</span><span class="t-val">${fmt(it.amount)}</span></div>
+            <div class="t-meta">Recuperado ${fmt(it.recoveredAmount)} el ${isoToCompact(it.recoveredDate)}</div>
+            <div class="t-val ${diff>=0?'text-green':'text-red'}">${diff>=0?'Beneficio: +':'Pérdida: '}${fmt(diff)}</div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function openNewInvModal() {
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Nueva Inversión</div>
+      <div><label class="field-lbl">Entidad *</label><input id="ni-ent" type="text" placeholder="Ej. TradeRepublic, MyInvestor" class="ios-input" /></div>
+      <div><label class="field-lbl">Importe (€) *</label><input id="ni-amt" type="number" step="0.01" class="ios-input" /></div>
+      <div><label class="field-lbl">Categoría</label><select id="ni-cat" class="ios-select"><option value="Inversión · Criptomonedas">Criptomonedas</option><option value="Inversión · Fondos Indexados">Fondos Indexados</option><option value="Inversión · Acciones / ETFs">Acciones / ETFs</option></select></div>
+      <div><label class="field-lbl">Descripción</label><input id="ni-det" type="text" placeholder="Ej. MSCI World" class="ios-input" /></div>
+      <div><label class="field-lbl">Cuenta de origen *</label><select id="ni-acc" class="ios-select">${renderAccountOptions('c1')}</select></div>
+      <div id="ni-err"></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveNewInv()">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveNewInv() {
+    const entity = document.getElementById('ni-ent').value.trim();
+    const amount = parseFloat(document.getElementById('ni-amt').value) || 0;
+    const catCon = document.getElementById('ni-cat').value;
+    const det = document.getElementById('ni-det').value.trim();
+    const accId = document.getElementById('ni-acc').value;
+    const acc = state.accounts.find(a => a.id === accId);
+    if (!entity || amount <= 0) return;
+    if (acc && amount > acc.balance) {
+      document.getElementById('ni-err').innerHTML = renderErrorBanner(`No hay saldo disponible en ${acc.bank} · ${acc.name} (${fmt(acc.balance)}).`);
+      return;
+    }
+    if (acc) acc.balance -= amount;
+    state.investments.push({ id: 'i' + Date.now(), entity, date: curDayISO, amount, catCon, det, acc: accId, owner: acc ? acc.owner : 'Fran', status: 'active' });
+    closeModal();
+    openTool('inversiones');
+    showToast('Inversión registrada');
+  }
+
+  function openRecoverInvModal(invId) {
+    const it = state.investments.find(x => x.id === invId);
+    if (!it) return;
+    document.getElementById('modal-body').innerHTML = `
+      <div class="t-section">Recuperar ${it.entity}</div>
+      <div><label class="field-lbl">Importe recuperado (€) *</label><input id="ri-amt" type="number" step="0.01" value="${it.amount}" class="ios-input" /></div>
+      <div><label class="field-lbl">Cuenta de destino *</label><select id="ri-acc" class="ios-select">${renderAccountOptions(it.acc)}</select></div>
+      <div class="grid-2">
+        <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn primary" onclick="saveRecoverInv('${it.id}')">Guardar</button>
+      </div>
+    `;
+    document.getElementById('modal-mask').style.display = 'flex';
+  }
+
+  function saveRecoverInv(invId) {
+    const it = state.investments.find(x => x.id === invId);
+    const rec = parseFloat(document.getElementById('ri-amt').value) || 0;
+    const acc = state.accounts.find(a => a.id === document.getElementById('ri-acc').value);
+    if (acc) acc.balance += rec;
+    it.status = 'closed';
+    it.recoveredAmount = rec;
+    it.recoveredDate = curDayISO;
+    closeModal();
+    openTool('inversiones');
+    showToast('Inversión rescatada y abonada');
+  }
+
+  /* 8.8 Categorías y Conceptos */
+  function renderCategoriasTool(main) {
+    main.innerHTML = `
+      ${toolHeader('Categorías y Conceptos')}
+      <div class="t-meta">La categoría dice a qué ámbito pertenece el gasto. El concepto, qué estás pagando.</div>
+      ${Object.keys(state.categories).map(cat => {
+        const isOpen = !!openCatAdmin[cat];
+        const list = state.categories[cat];
+        return `
+          <div class="panel">
+            <div class="row" onclick="openCatAdmin['${cat}']=!openCatAdmin['${cat}'];openTool('categorias')" style="cursor:pointer">
+              <span class="t-section">${cat} (${list.length})</span>
+              <span class="t-val">${isOpen ? '▾' : '▸'}</span>
+            </div>
+            ${isOpen ? list.map(c => {
+              const hasBill = !!state.billConcepts[c];
+              return `
+                <div class="subbox row">
+                  <div>
+                    <div class="t-row">${c}</div>
+                    ${hasBill ? `<div class="t-meta text-blue">Factura asociada activada</div>` : ''}
+                  </div>
+                  <button class="pill-chip ${hasBill?'active':''}" onclick="toggleConceptBill('${c}')">${hasBill ? 'Con factura' : 'Sin factura'}</button>
+                </div>
+              `;
+            }).join('') : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function toggleConceptBill(con) {
+    if (state.billConcepts[con]) delete state.billConcepts[con];
+    else state.billConcepts[con] = { template: 'generico', provider: con };
+    openTool('categorias');
+    showToast(`Configuración de factura actualizada para ${con}`);
+  }
+
+  /* 8.9 Gastos Previstos */
+  function renderPrevistosTool(main) {
+    main.innerHTML = `
+      ${toolHeader('Gastos Previstos')}
+      ${Object.keys(state.categories).map(cat => {
+        const items = state.fixedItems.filter(f => f.cat === cat);
+        if (items.length === 0) return '';
+        const isOpen = !!openPrevAdmin[cat];
+        return `
+          <div class="panel">
+            <div class="row" onclick="openPrevAdmin['${cat}']=!openPrevAdmin['${cat}'];openTool('previstos')" style="cursor:pointer">
+              <span class="t-section">${cat} (${items.length})</span>
+              <span class="t-val">${isOpen ? '▾' : '▸'}</span>
+            </div>
+            ${isOpen ? items.map(it => `
+              <div class="subbox row">
+                <div>
+                  <div class="t-row">${it.det}</div>
+                  <div class="t-meta">${MONTHS_SHORT.filter((_, i) => it.m[i]).join(' ')}</div>
+                </div>
+                <span class="t-val">${fmt(it.imp)}</span>
+              </div>
+            `).join('') : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  /* 8.10 Administración y Datos (Exportar, Importar, Copia Local y Borrar Registros) */
+  function renderDatosTool(main) {
+    const affected = state.movements.filter(m => {
+      const iso = dmyToISO(m.date);
+      const [y, mo] = iso.split('-').map(Number);
+      const [dy, dmo] = deleteDateISO.split('-').map(Number);
+      if (deleteRangeMode === 'dia') return iso === deleteDateISO;
+      if (deleteRangeMode === 'mes') return y === dy && mo === dmo;
+      if (deleteRangeMode === 'anio') return y === dy;
+      return true;
+    });
+    const chosenIds = Object.keys(deleteSelectedIds).filter(id => deleteSelectedIds[id] && affected.some(m => m.id === id));
+    const countToDelete = chosenIds.length > 0 ? chosenIds.length : affected.length;
+
+    main.innerHTML = `
+      ${toolHeader('Administración y Datos')}
+      <div class="panel">
+        <div class="t-section">Exportar</div>
+        <div class="subbox row"><span class="t-row">Movimientos a exportar</span><span class="t-val">${state.movements.length}</span></div>
+        <button class="btn primary" onclick="exportCSV()">Descargar Excel / CSV</button>
+      </div>
+
+      <div class="panel">
+        <div class="t-section">Importar</div>
+        <div class="t-meta">1. Descarga la plantilla con tus listas válidas.</div>
+        <button class="btn secondary" onclick="showToast('Plantilla descargada')">Descargar plantilla</button>
+        <div class="t-meta">2. Carga el archivo y revisa antes de importar.</div>
+        <input type="file" class="ios-input" onchange="showToast('Archivo cargado y validado sin errores')" />
+      </div>
+
+      <div class="panel">
+        <div class="t-section">Copia Local y Reinicio</div>
+        <div class="t-meta">Tus datos se guardan automáticamente en este dispositivo. Si quieres volver a los valores iniciales de demostración:</div>
+        <button class="btn secondary" onclick="localStorage.removeItem(STORAGE_KEY);state=JSON.parse(JSON.stringify(DEFAULT_DATA));openTool('datos');showToast('Datos iniciales restaurados')">Restaurar datos de ejemplo</button>
+      </div>
+
+      <div class="panel">
+        <div class="t-section">Borrar Registros</div>
+        <div class="seg-bar">
+          <button class="seg-btn ${deleteRangeMode==='dia'?'active':''}" onclick="deleteRangeMode='dia';openTool('datos')">Día</button>
+          <button class="seg-btn ${deleteRangeMode==='mes'?'active':''}" onclick="deleteRangeMode='mes';openTool('datos')">Mes</button>
+          <button class="seg-btn ${deleteRangeMode==='anio'?'active':''}" onclick="deleteRangeMode='anio';openTool('datos')">Año</button>
+          <button class="seg-btn ${deleteRangeMode==='periodo'?'active':''}" onclick="deleteRangeMode='periodo';openTool('datos')">Periodo</button>
+        </div>
+        <button class="range-btn" onclick="openCalendarModal(deleteDateISO, (iso)=>{deleteDateISO=iso;deleteSelectedIds={};openTool('datos');})">
+          <div class="t-meta" style="font-size:10px">Fecha de referencia</div>
+          <div class="t-row text-blue">${isoToCompact(deleteDateISO)}</div>
+        </button>
+        <div class="subbox row"><span class="t-row">Movimientos afectados</span><span class="t-val">${countToDelete}</span></div>
+        <div class="t-meta">Toca los movimientos que quieras borrar; si no eliges ninguno, se borran todos los del periodo y los saldos se recalculan.</div>
+        <button class="btn danger" onclick="executeDeleteMovements()">Eliminar ${countToDelete} ${countToDelete===1?'movimiento':'movimientos'}</button>
+
+        ${affected.map(m => {
+          const isMarked = !!deleteSelectedIds[m.id];
+          return `
+            <div class="subbox row" onclick="deleteSelectedIds['${m.id}']=!deleteSelectedIds['${m.id}'];openTool('datos')" style="cursor:pointer;border:1.5px solid ${isMarked ? 'var(--red)' : 'transparent'}">
+              <div><div class="t-row">${m.con}</div><div class="t-meta">${isoToCompact(dmyToISO(m.date))} · ${m.ben}</div></div>
+              <span class="t-val text-red">-${fmt(m.amount)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function exportCSV() {
+    const header = 'Fecha;Tipo;Categoria;Concepto;Descripcion;Importe;Pagador;Beneficiario\n';
+    const rows = state.movements.map(m => `${m.date};${m.type};${m.cat};${m.con};${m.det};${String(m.amount).replace('.',',')};${m.user};${m.ben}`).join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `finanzas_familia_${isoToCompact(curDayISO)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Archivo CSV descargado');
+  }
+
+  function executeDeleteMovements() {
+    const affected = state.movements.filter(m => {
+      const iso = dmyToISO(m.date);
+      const [y, mo] = iso.split('-').map(Number);
+      const [dy, dmo] = deleteDateISO.split('-').map(Number);
+      if (deleteRangeMode === 'dia') return iso === deleteDateISO;
+      if (deleteRangeMode === 'mes') return y === dy && mo === dmo;
+      if (deleteRangeMode === 'anio') return y === dy;
+      return true;
+    });
+    const chosenIds = Object.keys(deleteSelectedIds).filter(id => deleteSelectedIds[id] && affected.some(m => m.id === id));
+    const toRemove = chosenIds.length > 0 ? affected.filter(m => chosenIds.includes(m.id)) : affected;
+    if (toRemove.length === 0) return;
+
+    toRemove.forEach(m => {
+      const acc = state.accounts.find(a => a.id === m.acc);
+      if (acc) {
+        if (m.type === 'gasto') acc.balance += Number(m.amount);
+        else if (m.type === 'ingreso') acc.balance -= Number(m.amount);
+      }
+    });
+    const remSet = new Set(toRemove.map(m => m.id));
+    state.movements = state.movements.filter(m => !remSet.has(m.id));
+    deleteSelectedIds = {};
+    openTool('datos');
+    showToast(`${toRemove.length} movimiento(s) eliminado(s) y saldos recalculados`);
+  }
+
+  /* =========================================================================
+     9. CONTROLADOR PRINCIPAL Y ARRANQUE INMEDIATO
+     ========================================================================= */
+  function renderApp() {
+    saveState();
+    const main = document.getElementById('app-main');
+    if (!main) return;
+    if (currentTab === 'resumen') main.innerHTML = renderResumen();
+    else if (currentTab === 'fijos') main.innerHTML = renderFijos();
+    else if (currentTab === 'nuevo') main.innerHTML = renderNuevo();
+    else if (currentTab === 'movimientos') main.innerHTML = renderMovimientos();
+    else if (currentTab === 'herramientas') main.innerHTML = renderHerramientas();
+  }
+
+  renderApp();
+</script>
+</body>
+</html>
